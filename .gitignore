@@ -1,0 +1,14 @@
+*.o
+*.obj
+*.elf
+*.bin
+*.hex
+*.exe
+*.dll
+*.so
+*.dylib
+build/
+.pio/
+.vscode/
+.idea/
+*.log
