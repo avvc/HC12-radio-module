@@ -219,8 +219,10 @@ def fix_dsn(path):
     """
     import re
     s = open(path).read()
-    s = re.sub(r'\(plane GND \(polygon In1\.Cu 0 ([^)]*)\)\)',
-               lambda m: f"(wire_keepout (polygon In1.Cu 0 {m.group(1)}))", s)
+    # drop In1 from the router's view entirely: layer, plane and every per-layer shape/keepout on it
+    s = re.sub(r'\n\s*\(plane GND \(polygon In1\.Cu 0 [^)]*\)\)', "", s)
+    s = re.sub(r'\n\s*\(layer In1\.Cu\s*\(type [a-z]+\)\s*\(property\s*\(index \d+\)\s*\)\s*\)', "", s)
+    s = re.sub(r'\n[^\n]*\((?:circle|path|rect|polygon) In1\.Cu[^\n]*', "", s)
     s = re.sub(r'\n\s*\(net GND\s*\(pins[^)]*\)\s*\)', "", s)
     s = re.sub(r'\(via [^\n]*\(net GND\)\(type route\)\)\n', "", s)
     s = re.sub(r'(\(wire [^\n]*\n?[^\n]*\(net "?[^)]*RF_[^)]*\)\s*\(type )route', r'\1protect', s)
