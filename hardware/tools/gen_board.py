@@ -120,6 +120,7 @@ pw.block("18650 cell: reverse-polarity + over-discharge/over-current protection"
     Part("Q2", "sa818_radio:FS8205A", "FS8205A", "Package_TO_SOT_SMD:SOT-23-6",
          {"1": "BAT_N", "6": "DW_OD", "4": "DW_OC", "3": "GND", "2": None}),
     FLAG("#FLG02", "+BATT"),
+    FLAG("#FLG10", "DW_VCC"),
     FLAG("#FLG03", "BAT_N"),
 ], note="Q1: P-MOS ideal-diode reverse protection (bidirectional when on). DW01A+FS8205A: cut-off at ~2.4 V / over-current.")
 
@@ -233,6 +234,7 @@ for ch, cpl, out, base, rb, cb in (("FWD", "CPL_FWD", "FWD_V", "U5", 31, 30),
         R(f"R{rb+4}", "4.7", "+3.3VA", p + "VPS"),
         C(f"C{cb+2}", "100nF", p + "VPS", "GND"),
         C(f"C{cb+3}", "10nF", out, "GND"),
+        FLAG(f"#FLG{11 if ch == 'FWD' else 12}", p + "VPS"),
     ], note="Pad default 0 dB (SA818 <=5 W). See pad table on the root sheet for 30 W. "
             "Out: 25 mV/dB, intercept -84 dBm, 12.5k source.")
 
