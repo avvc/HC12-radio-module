@@ -215,7 +215,7 @@ def coupler_rect(board, ref):
     return (lo - 0.7, y1 - 2.5, hi + 0.7, y1 + 2.5)
 
 
-def coupler_stubs(board, ref, length=1.5):
+def coupler_stubs(board, ref, length=0.9):
     """Short RF stubs leading the four coupled ports out of the coupler keepout."""
     x1, y1, _ = pad_xy(board, ref, "1")
     x2, y2, _ = pad_xy(board, ref, "2")
@@ -568,12 +568,13 @@ def ep_ties(board):
         if p.GetNumber() in ("3", "9"):
             v = p.GetPosition()
             x, y = pcbnew.ToMM(v.x) - OX, pcbnew.ToMM(v.y) - OY
-            track(board, [(x, y), (cx + (0.3 if x > cx else -0.3), y)], gnd, width=0.25)
+            d = 1 if cx > x else -1
+            track(board, [(x + d * 0.15, y), (cx - d * 0.3, y)], gnd, width=0.2)
             n += 1
     return 0
 
 
-def bridge_orphan_gnd_pads(board, reach=3.5):
+def bridge_orphan_gnd_pads(board, reach=6.0):
     """F.Cu GND fill pieces without a via: join their pad to the nearest GND via by a short track."""
     gnd = board.FindNet("GND")
     vias = [t for t in board.GetTracks() if t.GetClass() == "PCB_VIA" and t.GetNetname() == "GND"]
