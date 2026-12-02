@@ -95,7 +95,7 @@ FIXED = {
     "L1": (24.0, 75.0, 0),
     "J3": (37.5, 95.0, 0),               # battery JST-XH
     "U2": (44.0, 86.0, 0),               # DW01A
-    "Q2": (46.5, 89.0, 0),               # FS8205A
+    "Q2": (48.5, 86.5, 0),               # FS8205A
     "SW1": (3.0, 74.5, 90),              # power slide switch on the left edge
     "U3": (40.0, 74.0, 0),               # TPS63001
     "L2": (46.0, 74.0, 0),
@@ -105,7 +105,7 @@ FIXED = {
     "U503": (80.0, 73.0, 0),             # TDA1308
     "J502": (90.3, 85.5, 270),           # TRRS jack, right edge
     "J501": (56.5, 94.0, 0),           # speaker JST-PH (horizontal)
-    "J503": (67.0, 94.0, 0),           # mic JST-PH
+    "J503": (76.0, 94.0, 0),           # mic JST-PH
     "J601": (46.0, 94.0, 0),           # PTT JST-PH
     "SW601": (62.0, 81.5, 0),            # encoder
     # --- LEDs top centre

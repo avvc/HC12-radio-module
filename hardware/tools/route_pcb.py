@@ -25,7 +25,7 @@ W_RF = 0.38
 NETCLASSES = [
     # name, track, clearance, via dia, via drill, patterns
     ("Default", 0.20, 0.15, 0.50, 0.25, []),
-    ("Power", 0.60, 0.20, 0.60, 0.30,
+    ("Power", 0.50, 0.20, 0.60, 0.30,
      ["*VSW", "*VSYS", "VRF_*", "*VIN", "VBUS", "*VBUS_C*", "*VDC_*", "+BATT", "*BAT_N", "*BAT_IN",
       "*CHG_SW", "*CHG_PMID", "*BB_L*", "VAMP", "+3V3", "*SPK_*", "*FS_D*"]),
     ("RF", W_RF, 0.25, 0.50, 0.25, ["*RF_*", "*CPL_*"]),
@@ -97,6 +97,8 @@ def obstacles(board):
             b = fp.GetBoundingBox(False, False)
             obs.append((pcbnew.ToMM(b.GetLeft()) - OX, pcbnew.ToMM(b.GetTop()) - OY,
                         pcbnew.ToMM(b.GetRight()) - OX, pcbnew.ToMM(b.GetBottom()) - OY))
+    for ref in ("DC101", "DC201"):
+        obs.append(coupler_rect(board, ref))
     for t in board.GetTracks():
         if t.GetClass() == "PCB_TRACK":
             b = t.GetBoundingBox()
@@ -153,7 +155,8 @@ def add_zone(board, layer, net, priority=0, clearance=0.25):
     z.SetAssignedPriority(priority) if hasattr(z, "SetAssignedPriority") else z.SetPriority(priority)
     z.SetLocalClearance(mm(clearance))
     z.SetMinThickness(mm(0.2))
-    z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
+    z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
+    z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
     z.SetThermalReliefGap(mm(0.3))
     z.SetThermalReliefSpokeWidth(mm(0.35))
     ol = z.Outline()
@@ -188,6 +191,37 @@ def rf_routes(board):
     return paths
 
 
+COUPLER_KEEPOUTS = []
+
+
+def coupler_rect(board, ref):
+    """Coupled-line section of a coupler (pads excluded), in mm board coordinates."""
+    x1, y1, _ = pad_xy(board, ref, "1")
+    x2, y2, _ = pad_xy(board, ref, "2")
+    if abs(x1 - x2) < 0.01:      # vertical
+        lo, hi = sorted((y1, y2))
+        return (x1 - 1.25, lo + 0.9, x1 + 1.25, hi - 0.9)
+    lo, hi = sorted((x1, x2))
+    return (lo + 0.9, y1 - 1.25, hi - 0.9, y1 + 1.25)
+
+
+def add_coupler_keepout(board, ref):
+    x0, y0, x1, y1 = coupler_rect(board, ref)
+    z = pcbnew.ZONE(board)
+    z.SetIsRuleArea(True)
+    z.SetDoNotAllowTracks(True)
+    z.SetDoNotAllowVias(True)
+    z.SetDoNotAllowCopperPour(False)
+    z.SetDoNotAllowPads(False)
+    z.SetDoNotAllowFootprints(False)
+    z.SetLayer(pcbnew.F_Cu)
+    ol = z.Outline()
+    ol.NewOutline()
+    for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
+        ol.Append(mm(OX + x), mm(OY + y))
+    board.Add(z)
+
+
 def prep():
     write_project_rules()
     board = pcbnew.LoadBoard(PCB)
@@ -196,6 +230,8 @@ def prep():
     board.SetLayerName(pcbnew.In1_Cu, "In1.Cu")
     gnd = board.FindNet("GND")
     paths = rf_routes(board)
+    for dc in ("DC101", "DC201"):
+        add_coupler_keepout(board, dc)
     obs = obstacles(board)
     nv = sum(fence(board, p, gnd, obs) for p in paths)
     # planes: In1 solid GND (RF reference); outer layers and In2 get GND fill after routing
@@ -298,6 +334,8 @@ def obstacles_all(board):
             b = fp.GetBoundingBox(False, False)
             obs.append((pcbnew.ToMM(b.GetLeft()) - OX, pcbnew.ToMM(b.GetTop()) - OY,
                         pcbnew.ToMM(b.GetRight()) - OX, pcbnew.ToMM(b.GetBottom()) - OY))
+    for ref in ("DC101", "DC201"):
+        obs.append(coupler_rect(board, ref))
     for t in board.GetTracks():
         w = pcbnew.ToMM(t.GetWidth()) / 2
         if t.GetClass() == "PCB_VIA":
@@ -361,11 +399,48 @@ def gnd_fanout(board):
     return n
 
 
+def import_ses(board, path):
+    """Minimal Specctra session importer (KiCad 7 python cannot import SES without the GUI).
+
+    Wires of hand-routed RF nets are skipped: they are already on the board.
+    """
+    sys.path.insert(0, HERE)
+    from kisexp import parse, find, find1
+    root = parse(open(path).read().replace('(string_quote ")', ""))[0]
+    routes = find1(root, "routes")
+    res = find1(routes, "resolution")
+    scale = 1.0 / (1000.0 * float(res[2])) if res else 1.0 / 10000.0   # units -> mm
+    layers = {"F.Cu": pcbnew.F_Cu, "In1.Cu": pcbnew.In1_Cu, "In2.Cu": pcbnew.In2_Cu, "B.Cu": pcbnew.B_Cu}
+    nw = nv = 0
+    for net in find(find1(routes, "network_out"), "net"):
+        name = net[1].strip('"')
+        ni = board.FindNet(name)
+        if ni is None:
+            print("unknown net in SES:", name)
+            continue
+        for w in find(net, "wire"):
+            path_ = find1(w, "path")
+            if "RF_" in name:
+                continue
+            layer, width = path_[1], float(path_[2]) * scale
+            xy = [float(v) * scale for v in path_[3:] if not isinstance(v, list)]
+            pts = [(xy[i] - OX, -xy[i + 1] - OY) for i in range(0, len(xy) - 1, 2)]
+            track(board, pts, ni, width=width, layer=layers[layer])
+            nw += len(pts) - 1
+        for v in find(net, "via"):
+            ps = v[1].strip('"')
+            x, y = float(v[2]) * scale - OX, -float(v[3]) * scale - OY
+            dia, drill = (0.6, 0.3) if "600" in ps else (0.5, 0.25)
+            add_via(board, x, y, ni, dia, drill)
+            nv += 1
+    return nw, nv
+
+
 def finish():
     board = pcbnew.LoadBoard(PCB)
     ses = os.path.join(OUT, "board.ses")
-    ok = pcbnew.ImportSpecctraSES(board, ses)
-    print("SES import", "ok" if ok else "FAILED")
+    nw, nv = import_ses(board, ses)
+    print(f"SES import: {nw} track segments, {nv} vias")
     gnd = board.FindNet("GND")
     nf = gnd_fanout(board)
     obs = obstacles_all(board)
