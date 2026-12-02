@@ -298,6 +298,7 @@ def prep():
     add_edge_keepouts(board)
     vrf_trunk(board, "FB3", "U101")
     vrf_trunk(board, "FB4", "U201")
+    print("GND fan-out before routing:", gnd_fanout(board))
     nv = 0  # fence vias are added after routing (finish), so the router never collides with them
     # planes: In1 solid GND (RF reference); outer layers and In2 get GND fill after routing
     # only the In1 plane goes to the autorouter; outer/In2 GND fills would look like full-layer obstacles
@@ -350,9 +351,9 @@ def fix_dsn(path):
             if isinstance(c, list) and c:
                 if c[0] == "net" and len(c) > 1 and c[1].strip('"') in NOT_ROUTED and any(
                         isinstance(x, list) and x and x[0] == "pins" for x in c):
-                    continue  # GND is not routed: planes + fan-out vias
-                if c[0] == "via" and netname(c) in NOT_ROUTED:
-                    continue
+                    continue  # GND is not routed: planes + fan-out vias (kept below as fixed copper)
+                if c[0] in ("via", "wire") and netname(c) in NOT_ROUTED:
+                    c = [["type", "protect"] if isinstance(x, list) and x and x[0] == "type" else x for x in c]
                 if c[0] == "class":
                     c = [x for x in c if isinstance(x, list) or x.strip('"') not in NOT_ROUTED]
                 if c[0] == "wire" and any(k in (netname(c) or "") for k in ("RF_", "CPL_")):
@@ -644,7 +645,7 @@ def finish():
         if z.GetIsRuleArea() and z.GetLayer() == pcbnew.F_Cu and not z.IsOnLayer(pcbnew.B_Cu):
             board.Remove(z)
     gnd = board.FindNet("GND")
-    nf = gnd_fanout(board)
+    nf = 0
     # SA818 supplies: In2 copper areas under each radio, reached by vias next to every pad
     vrf_v = add_zone(board, pcbnew.In2_Cu, board.FindNet("VRF_V"), 2)
     set_outline(vrf_v, [(0.8, 21.0), (24.0, 21.0), (24.0, 73.0), (0.8, 73.0)])
