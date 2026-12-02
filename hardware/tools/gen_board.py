@@ -369,7 +369,7 @@ ct.block("TCA9554 #2 (0x21): user interface", [
 
 ct.block("PTT logic + hardware TX watchdog", [
     Part(ref("U"), "sa818_radio:74LVC1G123", "74LVC1G123", "Package_SO:VSSOP-8_2.3x2mm_P0.5mm",
-         {"1": "GND", "2": "WD_KICK", "3": "+3V3", "6": "WD_C", "7": "WD_RC", "5": "WD_OK",
+         {"1": "WD_KICK", "2": "+3V3", "3": "+3V3", "6": "WD_C", "7": "WD_RC", "5": "WD_OK",
           "8": "+3V3", "4": "GND"}),
     R("470k", "+3V3", "WD_RC"),
     C("4.7uF X7R", "WD_C", "WD_RC", C0805),
@@ -382,7 +382,7 @@ ct.block("PTT logic + hardware TX watchdog", [
     C("100nF", "+3V3", "GND"),
     TP("WD_OK", "WD_OK 3.3V while kicked"),
     TP("PTT_EN_N", "PTT_EN 3.3V idle / 0V TX"),
-], note="TX needs PTT_REQ = 1 AND a watchdog kick in the last ~2 s (470k x 4.7uF). If the ESP32 hangs, WD_OK drops "
+], note="WD_KICK falling edges on ~A retrigger the one-shot (B tied high). TX needs PTT_REQ = 1 AND a watchdog kick in the last ~2 s (470k x 4.7uF). If the ESP32 hangs, WD_OK drops "
         "and the transmitter stops. The 1-of-2 decoder can only ever key ONE radio (hardware interlock).")
 
 ct.block("ADS1115 x2 (0x48, 0x49): power meters, temperatures, voltages", [
