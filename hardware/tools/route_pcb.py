@@ -30,10 +30,10 @@ NETCLASSES = [
     # power nets that must enter 0.5 mm pitch pins (QFN/VSON/VSSOP)
     ("PowerFine", 0.30, 0.15, 0.50, 0.25, ["+3V3", "*CHG_SW", "*CHG_PMID", "*BB_L*", "VAMP"]),
     # SA818 supplies are copper zones on In2 (not autorouted)
-    ("RFSupply", 0.80, 0.20, 0.60, 0.30, ["VRF_*"]),
+    ("RFSupply", 0.80, 0.15, 0.60, 0.30, ["VRF_*"]),
     ("RF", W_RF, 0.25, 0.50, 0.25, ["*RF_*", "*CPL_*"]),
 ]
-NOT_ROUTED = {"GND", "VRF_V", "VRF_U"}   # planes / zones + fan-out vias
+NOT_ROUTED = {"GND"}   # planes / zones + fan-out vias
 
 
 def mm(v):
@@ -128,6 +128,12 @@ def add_via(board, x, y, net, dia=0.5, drill=0.25):
     v.SetDrill(mm(drill))
     v.SetNet(net)
     board.Add(v)
+
+
+def coupler_bbox(board, ref, m=0.3):
+    b = board.FindFootprintByReference(ref).GetBoundingBox(False, False)
+    return (pcbnew.ToMM(b.GetLeft()) - OX - m, pcbnew.ToMM(b.GetTop()) - OY - m,
+            pcbnew.ToMM(b.GetRight()) - OX + m, pcbnew.ToMM(b.GetBottom()) - OY + m)
 
 
 def fence(board, path, gnd, obs, offset=1.0, step=1.6):
@@ -226,6 +232,19 @@ def add_coupler_keepout(board, ref):
     board.Add(z)
 
 
+def vrf_trunk(board, fb, mod, width=1.0):
+    """SA818 supply trunk: ferrite output -> via -> 1 mm track on In2 -> via -> module VBAT pad."""
+    fx, fy, net = pad_xy(board, fb, "2")
+    mx, my, _ = pad_xy(board, mod, "8")
+    ax, ay = fx, fy - 1.3
+    bx, by = mx, my - 2.6
+    track(board, [(fx, fy), (ax, ay)], net, width=0.6)
+    add_via(board, ax, ay, net, 0.6, 0.3)
+    track(board, [(ax, ay), (ax, by), (bx, by)], net, width=width, layer=pcbnew.In2_Cu)
+    add_via(board, bx, by, net, 0.6, 0.3)
+    track(board, [(bx, by), (mx, my)], net, width=0.8)
+
+
 def add_edge_keepouts(board, w=0.6):
     """No tracks/vias in a strip along the board edge (SMA areas excepted)."""
     strips = [(0, H - w, W, H), (0, 0, w, H), (W - w, 0, W, H),
@@ -260,6 +279,8 @@ def prep():
     for dc in ("DC101", "DC201"):
         add_coupler_keepout(board, dc)
     add_edge_keepouts(board)
+    vrf_trunk(board, "FB3", "U101")
+    vrf_trunk(board, "FB4", "U201")
     nv = 0  # fence vias are added after routing (finish), so the router never collides with them
     # planes: In1 solid GND (RF reference); outer layers and In2 get GND fill after routing
     # only the In1 plane goes to the autorouter; outer/In2 GND fills would look like full-layer obstacles
@@ -317,7 +338,7 @@ def fix_dsn(path):
                     continue
                 if c[0] == "class":
                     c = [x for x in c if isinstance(x, list) or x.strip('"') not in NOT_ROUTED]
-                if c[0] == "wire" and "RF_" in (netname(c) or ""):
+                if c[0] == "wire" and ("RF_" in (netname(c) or "") or (netname(c) or "").startswith("VRF_")):
                     c = [["type", "protect"] if isinstance(x, list) and x and x[0] == "type" else x for x in c]
                 c = prune(c)
             out.append(c)
@@ -447,7 +468,9 @@ def import_ses(board, path):
             continue
         for w in find(net, "wire"):
             path_ = find1(w, "path")
-            if "RF_" in name:
+            if "RF_" in name and not name.startswith("VRF_"):
+                continue
+            if name.startswith("VRF_") and any(isinstance(x, list) and x[:2] == ["type", "protect"] for x in w):
                 continue
             layer, width = path_[1], float(path_[2]) * scale
             xy = [float(v) * scale for v in path_[3:] if not isinstance(v, list)]
@@ -455,6 +478,8 @@ def import_ses(board, path):
             track(board, pts, ni, width=width, layer=layers[layer])
             nw += len(pts) - 1
         for v in find(net, "via"):
+            if any(isinstance(x, list) and x[:2] == ["type", "protect"] for x in v):
+                continue
             ps = v[1].strip('"')
             x, y = float(v[2]) * scale - OX, -float(v[3]) * scale - OY
             dia, drill = (0.6, 0.3) if "600" in ps else (0.5, 0.25)
@@ -512,6 +537,25 @@ def stitch_islands(board):
     return n
 
 
+def ep_ties(board):
+    """Tie the GND pins of the TPS63001 to its exposed pad with short F.Cu tracks."""
+    fp = board.FindFootprintByReference("U3")
+    ep = [p for p in fp.Pads() if p.GetNumber() == "11" and p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD]
+    if not ep:
+        ep = [p for p in fp.Pads() if p.GetNumber() == "11"]
+    c = fp.GetPosition()
+    cx, cy = pcbnew.ToMM(c.x) - OX, pcbnew.ToMM(c.y) - OY
+    gnd = board.FindNet("GND")
+    n = 0
+    for p in fp.Pads():
+        if p.GetNumber() in ("3", "9"):
+            v = p.GetPosition()
+            x, y = pcbnew.ToMM(v.x) - OX, pcbnew.ToMM(v.y) - OY
+            track(board, [(x, y), (cx + (0.3 if x > cx else -0.3), y)], gnd, width=0.25)
+            n += 1
+    return 0
+
+
 def finish():
     board = pcbnew.LoadBoard(PCB)
     ses = os.path.join(OUT, "board.ses")
@@ -531,7 +575,9 @@ def finish():
                                     ("U", "J201", "DC201", "FL202", "FL201", "U201")):
         paths.append([pad_xy(board, sma, "1")[:2], pad_xy(board, dc, "2")[:2]])
         paths.append([pad_xy(board, dc, "1")[:2], pad_xy(board, f1, "1")[:2]])
+    obs += [coupler_bbox(board, "DC101"), coupler_bbox(board, "DC201")]
     nv = sum(fence(board, p, gnd, obs) for p in paths)
+    nv += ep_ties(board)
     for layer in (pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In2_Cu):
         add_zone(board, layer, gnd, 0)
     n = stitch(board)
