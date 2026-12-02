@@ -1,0 +1,481 @@
+[
+ {
+  "sheet": "Power",
+  "block": "Inputs: USB-C 5 V and DC jack 5-12 V (diode-OR)",
+  "parts": [
+   "J1",
+   "R1",
+   "R2",
+   "F1",
+   "D1",
+   "J2",
+   "F2",
+   "D2",
+   "D3",
+   "R3",
+   "R4",
+   "C1",
+   "TP1"
+  ]
+ },
+ {
+  "sheet": "Power",
+  "block": "BQ25895 charger + power path (I2C 0x6A)",
+  "parts": [
+   "FB1",
+   "C2",
+   "C3",
+   "C4",
+   "U1",
+   "C5",
+   "C6",
+   "C7",
+   "L1",
+   "C8",
+   "R5",
+   "R6",
+   "R7",
+   "C9",
+   "C10",
+   "C11",
+   "C12",
+   "C13",
+   "D4",
+   "R8",
+   "TP2",
+   "TP3",
+   "TP4",
+   "TP5"
+  ]
+ },
+ {
+  "sheet": "Power",
+  "block": "18650 cell: reverse-polarity + DW01A/FS8205A protection",
+  "parts": [
+   "J3",
+   "Q1",
+   "R9",
+   "U2",
+   "R10",
+   "C14",
+   "R11",
+   "Q2",
+   "R12",
+   "R13",
+   "C15"
+  ]
+ },
+ {
+  "sheet": "Power",
+  "block": "Power switch + 3.3 V buck-boost",
+  "parts": [
+   "Q3",
+   "R14",
+   "SW1",
+   "C16",
+   "U3",
+   "L2",
+   "R15",
+   "R16",
+   "C17",
+   "C18",
+   "C19",
+   "C20",
+   "C21",
+   "TP6",
+   "TP7"
+  ]
+ },
+ {
+  "sheet": "Power",
+  "block": "Filtered rails",
+  "parts": [
+   "FB2",
+   "C22",
+   "C23",
+   "FB3",
+   "FB4",
+   "FB5",
+   "C24",
+   "TP8",
+   "TP9",
+   "TP10"
+  ]
+ },
+ {
+  "sheet": "Radio VHF",
+  "block": "SA818S-V module (134-174 MHz)",
+  "parts": [
+   "U101",
+   "R101",
+   "R102",
+   "R103",
+   "R104",
+   "R105",
+   "Q101",
+   "R106",
+   "C101",
+   "C102",
+   "C103",
+   "R107",
+   "TP101",
+   "TP102",
+   "TP103",
+   "TP104",
+   "TP105"
+  ]
+ },
+ {
+  "sheet": "Radio VHF",
+  "block": "Supply decoupling + temperature",
+  "parts": [
+   "C104",
+   "C105",
+   "C106",
+   "C107",
+   "TH101",
+   "R108",
+   "C108",
+   "TP106",
+   "TP107"
+  ]
+ },
+ {
+  "sheet": "Radio VHF",
+  "block": "RF path: SA818 -> LFCN-160+ x2 -> directional coupler -> antenna",
+  "parts": [
+   "FL101",
+   "FL102",
+   "DC101",
+   "R109",
+   "R110",
+   "J101",
+   "TP108"
+  ]
+ },
+ {
+  "sheet": "Radio UHF",
+  "block": "SA818S-U module (400-480 MHz)",
+  "parts": [
+   "U201",
+   "R201",
+   "R202",
+   "R203",
+   "R204",
+   "R205",
+   "Q201",
+   "R206",
+   "C201",
+   "C202",
+   "C203",
+   "R207",
+   "TP201",
+   "TP202",
+   "TP203",
+   "TP204",
+   "TP205"
+  ]
+ },
+ {
+  "sheet": "Radio UHF",
+  "block": "Supply decoupling + temperature",
+  "parts": [
+   "C204",
+   "C205",
+   "C206",
+   "C207",
+   "TH201",
+   "R208",
+   "C208",
+   "TP206",
+   "TP207"
+  ]
+ },
+ {
+  "sheet": "Radio UHF",
+  "block": "RF path: SA818 -> LFCN-490+ x2 -> directional coupler -> antenna",
+  "parts": [
+   "FL201",
+   "FL202",
+   "DC201",
+   "R209",
+   "R210",
+   "J201",
+   "TP208"
+  ]
+ },
+ {
+  "sheet": "SWR meter",
+  "block": "VHF FWD detector",
+  "parts": [
+   "R301",
+   "C301",
+   "C302",
+   "U301",
+   "R302",
+   "C303",
+   "C304",
+   "TP301"
+  ]
+ },
+ {
+  "sheet": "SWR meter",
+  "block": "VHF REF detector",
+  "parts": [
+   "R303",
+   "C305",
+   "C306",
+   "U302",
+   "R304",
+   "C307",
+   "C308",
+   "TP302"
+  ]
+ },
+ {
+  "sheet": "SWR meter",
+  "block": "UHF FWD detector",
+  "parts": [
+   "R305",
+   "C309",
+   "C310",
+   "U303",
+   "R306",
+   "C311",
+   "C312",
+   "TP303"
+  ]
+ },
+ {
+  "sheet": "SWR meter",
+  "block": "UHF REF detector",
+  "parts": [
+   "R307",
+   "C313",
+   "C314",
+   "U304",
+   "R308",
+   "C315",
+   "C316",
+   "TP304"
+  ]
+ },
+ {
+  "sheet": "Control",
+  "block": "SC16IS752 dual UART (I2C 0x4D): UART A = VHF, UART B = UHF",
+  "parts": [
+   "U401",
+   "C401",
+   "R401",
+   "C402",
+   "Y401",
+   "C403",
+   "C404",
+   "R402",
+   "R403",
+   "R404",
+   "TP401",
+   "TP402",
+   "TP403",
+   "TP404",
+   "TP405",
+   "TP406"
+  ]
+ },
+ {
+  "sheet": "Control",
+  "block": "TCA9554 #1 (0x20): radio control",
+  "parts": [
+   "U402",
+   "C405",
+   "R405",
+   "R406",
+   "R407"
+  ]
+ },
+ {
+  "sheet": "Control",
+  "block": "TCA9554 #2 (0x21): user interface",
+  "parts": [
+   "U403",
+   "C406",
+   "R408",
+   "R409",
+   "TP407"
+  ]
+ },
+ {
+  "sheet": "Control",
+  "block": "PTT logic + hardware TX watchdog",
+  "parts": [
+   "U404",
+   "R410",
+   "C407",
+   "C408",
+   "U405",
+   "C409",
+   "U406",
+   "C410",
+   "TP408",
+   "TP409"
+  ]
+ },
+ {
+  "sheet": "Control",
+  "block": "ADS1115 x2 (0x48, 0x49): power meters, temperatures, voltages",
+  "parts": [
+   "U407",
+   "C411",
+   "U408",
+   "C412",
+   "TP410",
+   "TP411"
+  ]
+ },
+ {
+  "sheet": "Control",
+  "block": "I2C bus + ESP32 host connector",
+  "parts": [
+   "R411",
+   "R412",
+   "R413",
+   "J401",
+   "TP412",
+   "TP413",
+   "TP414",
+   "TP415"
+  ]
+ },
+ {
+  "sheet": "Audio",
+  "block": "RX audio: per-band enable switches + mixer",
+  "parts": [
+   "C501",
+   "C502",
+   "R501",
+   "R502",
+   "R503",
+   "R504",
+   "U501",
+   "C503",
+   "R505",
+   "R506",
+   "R507",
+   "R508",
+   "TP501"
+  ]
+ },
+ {
+  "sheet": "Audio",
+  "block": "Speaker amplifier (PAM8302, 2.5 W class-D)",
+  "parts": [
+   "C504",
+   "R509",
+   "C505",
+   "R510",
+   "U502",
+   "C506",
+   "C507",
+   "J501"
+  ]
+ },
+ {
+  "sheet": "Audio",
+  "block": "Headset jack (3.5 mm TRRS, CTIA) + headphone driver",
+  "parts": [
+   "C508",
+   "R511",
+   "R512",
+   "R513",
+   "R514",
+   "R515",
+   "R516",
+   "C509",
+   "U503",
+   "C510",
+   "C511",
+   "C512",
+   "R517",
+   "R518",
+   "J502",
+   "R519",
+   "R520",
+   "C513",
+   "R521",
+   "C514",
+   "C515",
+   "R522",
+   "TP502"
+  ]
+ },
+ {
+  "sheet": "Audio",
+  "block": "Microphones + ESP32 DAC -> MIC_SUM -> both SA818 MIC_IN",
+  "parts": [
+   "J503",
+   "R523",
+   "C516",
+   "R524",
+   "C517",
+   "R525",
+   "C518",
+   "R526",
+   "R527",
+   "TP503"
+  ]
+ },
+ {
+  "sheet": "Audio",
+  "block": "RX audio to ESP32 ADC (web audio)",
+  "parts": [
+   "C519",
+   "R528",
+   "R529",
+   "R530",
+   "C520",
+   "TP504"
+  ]
+ },
+ {
+  "sheet": "UI and mechanics",
+  "block": "PTT button + rotary encoder",
+  "parts": [
+   "J601",
+   "R601",
+   "C601",
+   "SW601",
+   "R602",
+   "C602",
+   "R603",
+   "C603",
+   "R604",
+   "C604"
+  ]
+ },
+ {
+  "sheet": "UI and mechanics",
+  "block": "TX / RX indicator LEDs (hardware driven)",
+  "parts": [
+   "R605",
+   "D601",
+   "R606",
+   "D602",
+   "Q601",
+   "R607",
+   "D603",
+   "Q602",
+   "R608",
+   "D604"
+  ]
+ },
+ {
+  "sheet": "UI and mechanics",
+  "block": "Mounting holes (M3, grounded)",
+  "parts": [
+   "H601",
+   "H602",
+   "H603",
+   "H604"
+  ]
+ }
+]

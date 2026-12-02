@@ -878,17 +878,6 @@
         (number "6"
           (effects
             (font
-              (size 1.27 1.27)))))
-      (pin passive line
-        (at 0.00 -10.16 90)
-        (length 2.54)
-        (name "GND"
-          (effects
-            (font
-              (size 1.27 1.27))))
-        (number "7"
-          (effects
-            (font
               (size 1.27 1.27)))))))
   (symbol "SC16IS752"
     (in_bom yes)

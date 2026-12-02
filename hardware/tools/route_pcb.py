@@ -1,0 +1,250 @@
+#!/usr/bin/env python3
+"""Routing pipeline for sa818-radio-board.kicad_pcb (KiCad 7 pcbnew python).
+
+    route_pcb.py prep    -> net classes, layer setup, hand-routed RF lines + via fences,
+                            GND planes, Specctra DSN export (out/board.dsn)
+    (run Freerouting on out/board.dsn -> out/board.ses)
+    route_pcb.py finish  -> import SES, stitching vias, fill zones, DRC report (out/drc.txt)
+"""
+import json
+import math
+import os
+import sys
+
+import pcbnew
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PRJ = os.path.normpath(os.path.join(HERE, "..", "sa818-radio-board"))
+PCB = os.path.join(PRJ, "sa818-radio-board.kicad_pcb")
+PRO = os.path.join(PRJ, "sa818-radio-board.kicad_pro")
+OUT = os.path.join(PRJ, "out")
+OX, OY = 50.0, 50.0
+W, H = 100.0, 100.0
+
+W_RF = 0.38
+NETCLASSES = [
+    # name, track, clearance, via dia, via drill, patterns
+    ("Default", 0.20, 0.15, 0.50, 0.25, []),
+    ("Power", 0.60, 0.20, 0.60, 0.30,
+     ["*VSW", "*VSYS", "VRF_*", "*VIN", "VBUS", "*VBUS_C*", "*VDC_*", "+BATT", "*BAT_N", "*BAT_IN",
+      "*CHG_SW", "*CHG_PMID", "*BB_L*", "VAMP", "+3V3", "*SPK_*", "*FS_D*"]),
+    ("RF", W_RF, 0.25, 0.50, 0.25, ["*RF_*", "*CPL_*"]),
+]
+
+
+def mm(v):
+    return pcbnew.FromMM(v)
+
+
+def pt(x, y):
+    return pcbnew.VECTOR2I(mm(OX + x), mm(OY + y))
+
+
+def write_project_rules():
+    d = json.load(open(PRO))
+    base = d["net_settings"]["classes"][0]
+    classes = []
+    for name, tw, cl, vd, vh, _ in NETCLASSES:
+        c = dict(base)
+        c.update(name=name, track_width=tw, clearance=cl, via_diameter=vd, via_drill=vh)
+        classes.append(c)
+    d["net_settings"]["classes"] = classes
+    d["net_settings"]["netclass_patterns"] = [
+        {"netclass": name, "pattern": pat} for name, *_, pats in NETCLASSES for pat in pats]
+    r = d["board"]["design_settings"]["rules"]
+    r.update(min_clearance=0.15, min_track_width=0.15, min_via_diameter=0.45, min_through_hole_diameter=0.25,
+             min_copper_edge_clearance=0.3, min_hole_clearance=0.25)
+    d["board"]["design_settings"]["track_widths"] = [0.0, 0.2, 0.38, 0.6, 1.0]
+    d["board"]["design_settings"]["via_dimensions"] = [{"diameter": 0.0, "drill": 0.0},
+                                                       {"diameter": 0.5, "drill": 0.25},
+                                                       {"diameter": 0.6, "drill": 0.3}]
+    json.dump(d, open(PRO, "w"), indent=2)
+
+
+def pad_xy(board, ref, num):
+    fp = board.FindFootprintByReference(ref)
+    for p in fp.Pads():
+        if p.GetNumber() == num:
+            v = p.GetPosition()
+            return pcbnew.ToMM(v.x) - OX, pcbnew.ToMM(v.y) - OY, p.GetNet()
+    raise KeyError(ref + "." + num)
+
+
+def track(board, pts_mm, net, width=W_RF, layer=pcbnew.F_Cu):
+    for (x0, y0), (x1, y1) in zip(pts_mm, pts_mm[1:]):
+        t = pcbnew.PCB_TRACK(board)
+        t.SetStart(pt(x0, y0))
+        t.SetEnd(pt(x1, y1))
+        t.SetWidth(mm(width))
+        t.SetLayer(layer)
+        t.SetNet(net)
+        board.Add(t)
+
+
+def obstacles(board):
+    """Rectangles (mm) of every non-GND pad and every existing track, for via placement checks."""
+    obs = []
+    for fp in board.GetFootprints():
+        for p in fp.Pads():
+            if p.GetNetname() == "GND" and p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD and p.IsOnLayer(pcbnew.F_Cu):
+                pass
+            b = p.GetBoundingBox()
+            obs.append((pcbnew.ToMM(b.GetLeft()) - OX, pcbnew.ToMM(b.GetTop()) - OY,
+                        pcbnew.ToMM(b.GetRight()) - OX, pcbnew.ToMM(b.GetBottom()) - OY))
+        # module bodies (castellated SA818 area) are fine for vias only outside the courtyard
+        if fp.GetReference() in ("U101", "U201"):
+            b = fp.GetBoundingBox(False, False)
+            obs.append((pcbnew.ToMM(b.GetLeft()) - OX, pcbnew.ToMM(b.GetTop()) - OY,
+                        pcbnew.ToMM(b.GetRight()) - OX, pcbnew.ToMM(b.GetBottom()) - OY))
+    for t in board.GetTracks():
+        if t.GetClass() == "PCB_TRACK":
+            b = t.GetBoundingBox()
+            obs.append((pcbnew.ToMM(b.GetLeft()) - OX, pcbnew.ToMM(b.GetTop()) - OY,
+                        pcbnew.ToMM(b.GetRight()) - OX, pcbnew.ToMM(b.GetBottom()) - OY))
+    return obs
+
+
+def via_ok(x, y, obs, r=0.25, clear=0.25):
+    if x < 1.0 or y < 1.0 or x > W - 1.0 or y > H - 1.0:
+        return False
+    rr = r + clear
+    for (x0, y0, x1, y1) in obs:
+        if x0 - rr < x < x1 + rr and y0 - rr < y < y1 + rr:
+            return False
+    return True
+
+
+def add_via(board, x, y, net, dia=0.5, drill=0.25):
+    v = pcbnew.PCB_VIA(board)
+    v.SetPosition(pt(x, y))
+    v.SetWidth(mm(dia))
+    v.SetDrill(mm(drill))
+    v.SetNet(net)
+    board.Add(v)
+
+
+def fence(board, path, gnd, obs, offset=1.0, step=1.6):
+    """GND vias on both sides of an RF path (grounded coplanar line)."""
+    n = 0
+    for (x0, y0), (x1, y1) in zip(path, path[1:]):
+        L = math.hypot(x1 - x0, y1 - y0)
+        if L < 1e-6:
+            continue
+        ux, uy = (x1 - x0) / L, (y1 - y0) / L
+        nx, ny = -uy, ux
+        k = 0.0
+        while k <= L:
+            for s in (-1, 1):
+                x = x0 + ux * k + s * nx * offset
+                y = y0 + uy * k + s * ny * offset
+                if via_ok(x, y, obs):
+                    add_via(board, x, y, gnd)
+                    obs.append((x - 0.25, y - 0.25, x + 0.25, y + 0.25))
+                    n += 1
+            k += step
+    return n
+
+
+def add_zone(board, layer, net, priority=0, clearance=0.25):
+    z = pcbnew.ZONE(board)
+    z.SetLayer(layer)
+    z.SetNet(net)
+    z.SetAssignedPriority(priority) if hasattr(z, "SetAssignedPriority") else z.SetPriority(priority)
+    z.SetLocalClearance(mm(clearance))
+    z.SetMinThickness(mm(0.2))
+    z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
+    z.SetThermalReliefGap(mm(0.3))
+    z.SetThermalReliefSpokeWidth(mm(0.35))
+    ol = z.Outline()
+    ol.NewOutline()
+    for x, y in ((0.3, 0.3), (W - 0.3, 0.3), (W - 0.3, H - 0.3), (0.3, H - 0.3)):
+        ol.Append(mm(OX + x), mm(OY + y))
+    board.Add(z)
+    return z
+
+
+def rf_routes(board):
+    """Hand routes of both RF chains. Returns list of (path, net) for fencing."""
+    paths = []
+    for b, sma, dc, f2, f1, mod in (("V", "J101", "DC101", "FL102", "FL101", "U101"),
+                                    ("U", "J201", "DC201", "FL202", "FL201", "U201")):
+        xs, ys, n_ant = pad_xy(board, sma, "1")
+        x2, y2, _ = pad_xy(board, dc, "2")
+        p1 = [(xs, ys), (x2, y2)]
+        track(board, p1, n_ant)
+        x1, y1, n_filt = pad_xy(board, dc, "1")
+        fx3, fy3, _ = pad_xy(board, f2, "3")
+        track(board, [(x1, y1), (fx3, fy3)], n_filt)
+        fx1, fy1, n_mid = pad_xy(board, f2, "1")
+        gx3, gy3, _ = pad_xy(board, f1, "3")
+        track(board, [(fx1, fy1), (gx3, gy3)], n_mid)
+        gx1, gy1, n_sa = pad_xy(board, f1, "1")
+        ax, ay, _ = pad_xy(board, mod, "12")
+        p4 = [(gx1, gy1), (gx1, ay), (ax, ay)]
+        track(board, p4, n_sa)
+        paths += [p1, [(x1, y1), (fx3, fy3)], [(fx1, fy1), (gx3, gy3)], p4]
+        # coupler side ports: short stubs straight out of the coupler, rest by the router
+    return paths
+
+
+def prep():
+    write_project_rules()
+    board = pcbnew.LoadBoard(PCB)
+    # expects a freshly placed board from build_pcb.py (no tracks or zones yet)
+    board.SetLayerType(pcbnew.In1_Cu, pcbnew.LT_POWER)
+    board.SetLayerName(pcbnew.In1_Cu, "In1.Cu")
+    gnd = board.FindNet("GND")
+    paths = rf_routes(board)
+    obs = obstacles(board)
+    nv = sum(fence(board, p, gnd, obs) for p in paths)
+    # planes: In1 solid GND (RF reference); outer layers and In2 get GND fill after routing
+    # only the In1 plane goes to the autorouter; outer/In2 GND fills would look like full-layer obstacles
+    add_zone(board, pcbnew.In1_Cu, gnd, 0)
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    board.Save(PCB)
+    os.makedirs(OUT, exist_ok=True)
+    ok = pcbnew.ExportSpecctraDSN(board, os.path.join(OUT, "board.dsn"))
+    print(f"prep: RF routed, {nv} fence vias, DSN export {'ok' if ok else 'FAILED'}")
+
+
+def stitch(board, step=5.0):
+    """Sprinkle GND stitching vias on a grid wherever there is room."""
+    gnd = board.FindNet("GND")
+    obs = obstacles(board)
+    for v in board.GetTracks():
+        if v.GetClass() == "PCB_VIA":
+            p = v.GetPosition()
+            x, y = pcbnew.ToMM(p.x) - OX, pcbnew.ToMM(p.y) - OY
+            obs.append((x - 0.3, y - 0.3, x + 0.3, y + 0.3))
+    n = 0
+    y = 2.0
+    while y < H - 1:
+        x = 2.0
+        while x < W - 1:
+            if via_ok(x, y, obs, clear=0.35):
+                add_via(board, x, y, gnd)
+                obs.append((x - 0.25, y - 0.25, x + 0.25, y + 0.25))
+                n += 1
+            x += step
+        y += step
+    return n
+
+
+def finish():
+    board = pcbnew.LoadBoard(PCB)
+    ses = os.path.join(OUT, "board.ses")
+    ok = pcbnew.ImportSpecctraSES(board, ses)
+    print("SES import", "ok" if ok else "FAILED")
+    gnd = board.FindNet("GND")
+    for layer in (pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In2_Cu):
+        add_zone(board, layer, gnd, 0)
+    n = stitch(board)
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    board.Save(PCB)
+    rep = os.path.join(OUT, "drc.txt")
+    pcbnew.WriteDRCReport(board, rep, pcbnew.EDA_UNITS_MILLIMETRES, True)
+    print(f"finish: {n} stitching vias, DRC report -> {rep}")
+
+
+if __name__ == "__main__":
+    {"prep": prep, "finish": finish}[sys.argv[1]]()

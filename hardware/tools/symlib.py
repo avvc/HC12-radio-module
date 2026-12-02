@@ -208,7 +208,6 @@ def custom_symbols():
         "Dual directional coupler made from PCB microstrip coupled lines (forward + reflected)",
         left=[("1", "IN", "passive"), None, ("3", "FWD", "passive"), ("4", "FWD_TERM", "passive")],
         right=[("2", "OUT", "passive"), None, ("5", "REF", "passive"), ("6", "REF_TERM", "passive")],
-        bottom=[("7", "GND", "passive")],
         width=27.94, keywords="directional coupler SWR",
     )
     S["SC16IS752"] = make_ic(

@@ -33,7 +33,7 @@ SOT23_5 = "Package_TO_SOT_SMD:SOT-23-5"
 SOT23_6 = "Package_TO_SOT_SMD:SOT-23-6"
 JST2 = "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal"
 SMA = "Connector_Coaxial:SMA_Samtec_SMA-J-P-X-ST-EM1_EdgeMount"
-TPPAD = "TestPoint:TestPoint_Pad_D1.5mm"
+TPPAD = "TestPoint:TestPoint_Pad_D1.0mm"
 TPLOOP = "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
 CPOL = "Capacitor_SMD:CP_Elec_8x10.5"
 CPOL_S = "Capacitor_SMD:CP_Elec_6.3x5.4"
@@ -279,7 +279,7 @@ def radio_sheet(band, base, page):
              {"1": "RF_MID" + s, "3": "RF_FILT" + s, "2": "GND"}),
         Part(ref("DC"), "sa818_radio:DirCoupler", "DirCoupler", "sa818_radio:DirCoupler_Microstrip",
              {"1": "RF_FILT" + s, "2": "RF_ANT" + s, "3": "CPL_FWD" + s, "4": "CPL_FWD_T" + s,
-              "5": "CPL_REF" + s, "6": "CPL_REF_T" + s, "7": "GND"}),
+              "5": "CPL_REF" + s, "6": "CPL_REF_T" + s}),
         R("51 1%", "CPL_FWD_T" + s, "GND", R1206),
         R("51 1%", "CPL_REF_T" + s, "GND", R1206),
         SMAc(f"ANTENNA {band}", "RF_ANT" + s),
@@ -556,4 +556,11 @@ if __name__ == "__main__":
     proj.write(OUT, root)
     with open(os.path.join(OUT, "nets.json"), "w") as fh:
         json.dump({k: sorted(v) for k, v in sorted(nets.items())}, fh, indent=1)
+    blocks = []
+    for sh in proj.sheets:
+        for title, parts, _ in sh.blocks:
+            blocks.append({"sheet": sh.name, "block": title,
+                           "parts": [p.ref for p in parts if not p.ref.startswith("#")]})
+    with open(os.path.join(OUT, "blocks.json"), "w") as fh:
+        json.dump(blocks, fh, indent=1)
     print(f"OK: {sum(1 for s in proj.sheets for _ in s.parts())} parts, {len(nets)} nets")
