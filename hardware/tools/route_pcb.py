@@ -210,9 +210,9 @@ def coupler_rect(board, ref):
     x2, y2, _ = pad_xy(board, ref, "2")
     if abs(x1 - x2) < 0.01:      # vertical
         lo, hi = sorted((y1, y2))
-        return (x1 - 1.75, lo + 0.5, x1 + 1.75, hi - 0.5)
+        return (x1 - 1.75, lo - 0.3, x1 + 1.75, hi + 0.3)
     lo, hi = sorted((x1, x2))
-    return (lo + 0.5, y1 - 1.75, hi - 0.5, y1 + 1.75)
+    return (lo - 0.3, y1 - 1.75, hi + 0.3, y1 + 1.75)
 
 
 def add_coupler_keepout(board, ref):
@@ -558,6 +558,66 @@ def ep_ties(board):
     return 0
 
 
+def bridge_orphan_gnd_pads(board, reach=3.5):
+    """F.Cu GND fill pieces without a via: join their pad to the nearest GND via by a short track."""
+    gnd = board.FindNet("GND")
+    vias = [t for t in board.GetTracks() if t.GetClass() == "PCB_VIA" and t.GetNetname() == "GND"]
+    z = [board.GetArea(i) for i in range(board.GetAreaCount())
+         if not board.GetArea(i).GetIsRuleArea() and board.GetArea(i).GetNetname() == "GND"
+         and board.GetArea(i).GetLayer() == pcbnew.F_Cu]
+    if not z:
+        return 0
+    polys = z[0].GetFilledPolysList(pcbnew.F_Cu)
+    obs = obstacles_all(board)
+    n = 0
+    for k in range(polys.OutlineCount()):
+        ol = polys.Outline(k)
+        if any(ol.PointInside(v.GetPosition()) for v in vias):
+            continue
+        # GND pads touching this fragment
+        for fp in board.GetFootprints():
+            for p in fp.Pads():
+                if p.GetNetname() != "GND" or not p.IsOnLayer(pcbnew.F_Cu):
+                    continue
+                if not ol.PointInside(p.GetPosition()) and not ol.Collide(p.GetPosition(), mm(0.4)):
+                    continue
+                c = p.GetPosition()
+                cx, cy = pcbnew.ToMM(c.x) - OX, pcbnew.ToMM(c.y) - OY
+                best = None
+                for v in vias:
+                    vp = v.GetPosition()
+                    vx, vy = pcbnew.ToMM(vp.x) - OX, pcbnew.ToMM(vp.y) - OY
+                    d = math.hypot(vx - cx, vy - cy)
+                    if d > reach or (best and d >= best[0]):
+                        continue
+                    pb = p.GetBoundingBox()
+                    own = (pcbnew.ToMM(pb.GetLeft()) - OX - 0.05, pcbnew.ToMM(pb.GetTop()) - OY - 0.05,
+                           pcbnew.ToMM(pb.GetRight()) - OX + 0.05, pcbnew.ToMM(pb.GetBottom()) - OY + 0.05)
+                    ok = True
+                    steps = max(2, int(d / 0.1))
+                    for i in range(1, steps):
+                        x = cx + (vx - cx) * i / steps
+                        y = cy + (vy - cy) * i / steps
+                        if own[0] <= x <= own[2] and own[1] <= y <= own[3]:
+                            continue
+                        if math.hypot(x - vx, y - vy) < 0.35:
+                            continue
+                        for o in obs:
+                            if o[0] - 0.28 < x < o[2] + 0.28 and o[1] - 0.28 < y < o[3] + 0.28 and \
+                                    not (o[0] <= vx <= o[2] and o[1] <= vy <= o[3]):
+                                ok = False
+                                break
+                        if not ok:
+                            break
+                    if ok:
+                        best = (d, vx, vy)
+                if best:
+                    track(board, [(cx, cy), (best[1], best[2])], gnd, width=0.25)
+                    n += 1
+                    break
+    return n
+
+
 def finish():
     board = pcbnew.LoadBoard(PCB)
     ses = os.path.join(OUT, "board.ses")
@@ -585,6 +645,8 @@ def finish():
     n = stitch(board)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     n += stitch_islands(board)
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    n += bridge_orphan_gnd_pads(board)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     print(f"fan-out vias: {nf}, RF fence vias: {nv}")
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
