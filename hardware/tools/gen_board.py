@@ -193,11 +193,9 @@ pw.block("Power switch + 3.3 V buck-boost", [
     Part(ref("SW"), "Switch:SW_SPDT", "POWER", "Button_Switch_SMD:SW_SPDT_PCM12", {"2": "SW_G", "1": "GND", "3": None}),
     C("10uF", "VSW", "GND", C0805),
     Part(ref("U"), "Regulator_Switching:TPS63001", "TPS63001", "Package_SON:Texas_DRC0010J_ThermalVias",
-         {"5": "VSW", "8": "VSW", "6": "VSW", "7": "BB_PS", "4": "BB_L1", "2": "BB_L2",
+         {"5": "VSW", "8": "VSW", "6": "VSW", "7": "VSW", "4": "BB_L1", "2": "BB_L2",
           "1": "+3V3", "10": "+3V3", "9": "GND", "3": "GND"}),
     Part(ref("L"), "Device:L_Small", "2.2uH 2A", "Inductor_SMD:L_Bourns-SRN4018", {"1": "BB_L1", "2": "BB_L2"}),
-    R("0", "VSW", "BB_PS"),
-    R("0", "BB_PS", "GND", dnp=True),
     C("10uF", "VSW", "GND", C0805),
     C("100nF", "VSW", "GND"),
     C("22uF", "+3V3", "GND", C0805),
@@ -206,7 +204,7 @@ pw.block("Power switch + 3.3 V buck-boost", [
     TP("VSW", "VSW = VSYS when ON"),
     TP("+3V3", "+3V3 3.30V"),
     FLAG("VSW"),
-], note="PS/SYNC tied high (0R fitted) = fixed-frequency PWM, lowest audio/RF noise.")
+], note="PS/SYNC tied to VIN = fixed-frequency PWM (power-save off), lowest audio/RF noise.")
 
 pw.block("Filtered rails", [
     FB("600R@100MHz 0.5A", "+3V3", "+3.3VA"),

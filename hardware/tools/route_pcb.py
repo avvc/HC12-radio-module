@@ -422,11 +422,12 @@ def gnd_fanout(board, netname="GND"):
             own = (cx - hx - 0.01, cy - hy - 0.01, cx + hx + 0.01, cy + hy + 0.01)
             local = [o for o in obs if not (o[0] >= own[0] and o[1] >= own[1] and o[2] <= own[2] and o[3] <= own[3])]
             done = False
-            for d in (0.55, 0.8, 1.1):
+            for d, vd, vh in ((0.55, 0.5, 0.25), (0.8, 0.5, 0.25), (1.1, 0.5, 0.25),
+                              (0.5, 0.45, 0.2), (0.8, 0.45, 0.2), (1.2, 0.45, 0.2), (1.6, 0.45, 0.2)):
                 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, 1), (1, -1), (-1, -1)):
                     x = cx + dx * (hx + d)
                     y = cy + dy * (hy + d)
-                    if not via_ok(x, y, local, clear=0.2):
+                    if not via_ok(x, y, local, r=vd / 2, clear=0.2):
                         continue
                     # the short connecting track must not touch other copper either
                     mx, my = (cx + x) / 2, (cy + y) / 2
@@ -436,8 +437,8 @@ def gnd_fanout(board, netname="GND"):
                                  if not (o[0] <= cx <= o[2] and o[1] <= cy <= o[3]))
                     if not seg_ok and d > 0.6:
                         continue
-                    add_via(board, x, y, gnd)
-                    track(board, [(cx, cy), (x, y)], gnd, width=0.3)
+                    add_via(board, x, y, gnd, vd, vh)
+                    track(board, [(cx, cy), (x, y)], gnd, width=0.25)
                     obs.append((x - 0.25, y - 0.25, x + 0.25, y + 0.25))
                     n += 1
                     done = True
@@ -525,15 +526,16 @@ def stitch_islands(board):
                 x = x0 + 0.4
                 while x < x1 and not done:
                     p = pt(x, y)
-                    if ol.PointInside(p) and ol.PointInside(pt(x + 0.45, y)) and ol.PointInside(pt(x - 0.45, y)) \
-                            and ol.PointInside(pt(x, y + 0.45)) and ol.PointInside(pt(x, y - 0.45)) \
-                            and via_ok(x, y, obs, clear=0.2):
-                        add_via(board, x, y, gnd)
+                    m = 0.3
+                    if ol.PointInside(p) and ol.PointInside(pt(x + m, y)) and ol.PointInside(pt(x - m, y)) \
+                            and ol.PointInside(pt(x, y + m)) and ol.PointInside(pt(x, y - m)) \
+                            and via_ok(x, y, obs, r=0.225, clear=0.15):
+                        add_via(board, x, y, gnd, 0.45, 0.2)
                         obs.append((x - 0.25, y - 0.25, x + 0.25, y + 0.25))
                         n += 1
                         done = True
-                    x += 0.25
-                y += 0.25
+                    x += 0.15
+                y += 0.15
     return n
 
 
