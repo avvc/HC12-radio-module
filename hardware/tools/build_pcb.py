@@ -104,9 +104,9 @@ FIXED = {
     "U502": (68.0, 73.0, 0),             # PAM8302
     "U503": (80.0, 73.0, 0),             # TDA1308
     "J502": (90.3, 85.5, 270),           # TRRS jack, right edge
-    "J501": (56.5, 97.2, 180),           # speaker JST-PH (horizontal)
-    "J503": (67.0, 97.2, 180),           # mic JST-PH
-    "J601": (46.0, 97.2, 180),           # PTT JST-PH
+    "J501": (56.5, 94.0, 0),           # speaker JST-PH (horizontal)
+    "J503": (67.0, 94.0, 0),           # mic JST-PH
+    "J601": (46.0, 94.0, 0),           # PTT JST-PH
     "SW601": (62.0, 81.5, 0),            # encoder
     # --- LEDs top centre
     "D601": (47.0, 15.0, 0), "D602": (51.0, 15.0, 0),
