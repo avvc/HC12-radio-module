@@ -26,10 +26,14 @@ NETCLASSES = [
     # name, track, clearance, via dia, via drill, patterns
     ("Default", 0.20, 0.15, 0.50, 0.25, []),
     ("Power", 0.50, 0.20, 0.60, 0.30,
-     ["*VSW", "*VSYS", "VRF_*", "*VIN", "VBUS", "*VBUS_C*", "*VDC_*", "+BATT", "*BAT_N", "*BAT_IN",
-      "*CHG_SW", "*CHG_PMID", "*BB_L*", "VAMP", "+3V3", "*SPK_*", "*FS_D*"]),
+     ["*VSW", "*VSYS", "*VIN", "VBUS", "*VBUS_C*", "*VDC_*", "+BATT", "*BAT_N", "*BAT_IN", "*SPK_*", "*FS_D*"]),
+    # power nets that must enter 0.5 mm pitch pins (QFN/VSON/VSSOP)
+    ("PowerFine", 0.30, 0.15, 0.50, 0.25, ["+3V3", "*CHG_SW", "*CHG_PMID", "*BB_L*", "VAMP"]),
+    # SA818 supplies are copper zones on In2 (not autorouted)
+    ("RFSupply", 0.80, 0.20, 0.60, 0.30, ["VRF_*"]),
     ("RF", W_RF, 0.25, 0.50, 0.25, ["*RF_*", "*CPL_*"]),
 ]
+NOT_ROUTED = {"GND", "VRF_V", "VRF_U"}   # planes / zones + fan-out vias
 
 
 def mm(v):
@@ -200,9 +204,9 @@ def coupler_rect(board, ref):
     x2, y2, _ = pad_xy(board, ref, "2")
     if abs(x1 - x2) < 0.01:      # vertical
         lo, hi = sorted((y1, y2))
-        return (x1 - 1.25, lo + 0.9, x1 + 1.25, hi - 0.9)
+        return (x1 - 2.3, lo + 0.25, x1 + 2.3, hi - 0.25)
     lo, hi = sorted((x1, x2))
-    return (lo + 0.9, y1 - 1.25, hi - 0.9, y1 + 1.25)
+    return (lo + 0.25, y1 - 2.3, hi - 0.25, y1 + 2.3)
 
 
 def add_coupler_keepout(board, ref):
@@ -222,6 +226,29 @@ def add_coupler_keepout(board, ref):
     board.Add(z)
 
 
+def add_edge_keepouts(board, w=0.6):
+    """No tracks/vias in a strip along the board edge (SMA areas excepted)."""
+    strips = [(0, H - w, W, H), (0, 0, w, H), (W - w, 0, W, H),
+              (0, 0, 19.5, w), (30.5, 0, 82.5, w), (93.5, 0, W, w)]
+    for x0, y0, x1, y1 in strips:
+        z = pcbnew.ZONE(board)
+        z.SetIsRuleArea(True)
+        z.SetDoNotAllowTracks(True)
+        z.SetDoNotAllowVias(True)
+        z.SetDoNotAllowCopperPour(False)
+        z.SetDoNotAllowPads(False)
+        z.SetDoNotAllowFootprints(False)
+        ls = pcbnew.LSET()
+        for l in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
+            ls.AddLayer(l)
+        z.SetLayerSet(ls)
+        ol = z.Outline()
+        ol.NewOutline()
+        for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
+            ol.Append(mm(OX + x), mm(OY + y))
+        board.Add(z)
+
+
 def prep():
     write_project_rules()
     board = pcbnew.LoadBoard(PCB)
@@ -232,6 +259,7 @@ def prep():
     paths = rf_routes(board)
     for dc in ("DC101", "DC201"):
         add_coupler_keepout(board, dc)
+    add_edge_keepouts(board)
     obs = obstacles(board)
     nv = sum(fence(board, p, gnd, obs) for p in paths)
     # planes: In1 solid GND (RF reference); outer layers and In2 get GND fill after routing
@@ -283,13 +311,13 @@ def fix_dsn(path):
             if on_in1(c):
                 continue
             if isinstance(c, list) and c:
-                if c[0] == "net" and len(c) > 1 and c[1] == "GND" and any(
+                if c[0] == "net" and len(c) > 1 and c[1].strip('"') in NOT_ROUTED and any(
                         isinstance(x, list) and x and x[0] == "pins" for x in c):
                     continue  # GND is not routed: planes + fan-out vias
-                if c[0] == "via" and netname(c) == "GND":
+                if c[0] == "via" and netname(c) in NOT_ROUTED:
                     continue
                 if c[0] == "class":
-                    c = [x for x in c if x != "GND"]
+                    c = [x for x in c if isinstance(x, list) or x.strip('"') not in NOT_ROUTED]
                 if c[0] == "wire" and "RF_" in (netname(c) or ""):
                     c = [["type", "protect"] if isinstance(x, list) and x and x[0] == "type" else x for x in c]
                 c = prune(c)
@@ -356,14 +384,14 @@ def obstacles_all(board):
     return obs
 
 
-def gnd_fanout(board):
-    """Give every GND SMD pad a via to the In1 plane, right next to the pad."""
-    gnd = board.FindNet("GND")
+def gnd_fanout(board, netname="GND"):
+    """Give every SMD pad of a plane net a via right next to the pad (GND -> In1, VRF -> In2 zone)."""
+    gnd = board.FindNet(netname)
     obs = obstacles_all(board)
     n = 0
     for fp in board.GetFootprints():
         for p in fp.Pads():
-            if p.GetNetname() != "GND" or p.GetAttribute() != pcbnew.PAD_ATTRIB_SMD:
+            if p.GetNetname() != netname or p.GetAttribute() != pcbnew.PAD_ATTRIB_SMD:
                 continue
             c = p.GetPosition()
             cx, cy = pcbnew.ToMM(c.x) - OX, pcbnew.ToMM(c.y) - OY
@@ -436,6 +464,55 @@ def import_ses(board, path):
     return nw, nv
 
 
+def set_outline(z, pts):
+    ol = z.Outline()
+    ol.RemoveAllContours()
+    ol.NewOutline()
+    for x, y in pts:
+        ol.Append(mm(OX + x), mm(OY + y))
+
+
+def stitch_islands(board):
+    """Every separate piece of an outer-layer GND fill gets at least one via to In1."""
+    gnd = board.FindNet("GND")
+    obs = obstacles_all(board)
+    n = 0
+    for i in range(board.GetAreaCount()):
+        z = board.GetArea(i)
+        if z.GetIsRuleArea() or z.GetNetname() != "GND" or z.GetLayer() not in (pcbnew.F_Cu, pcbnew.B_Cu):
+            continue
+        polys = z.GetFilledPolysList(z.GetLayer())
+        for k in range(polys.OutlineCount()):
+            ol = polys.Outline(k)
+            bb = ol.BBox()
+            x0, y0 = pcbnew.ToMM(bb.GetLeft()) - OX, pcbnew.ToMM(bb.GetTop()) - OY
+            x1, y1 = pcbnew.ToMM(bb.GetRight()) - OX, pcbnew.ToMM(bb.GetBottom()) - OY
+            # does it already contain a GND via?
+            has = False
+            for t in board.GetTracks():
+                if t.GetClass() == "PCB_VIA" and t.GetNetname() == "GND" and ol.PointInside(t.GetPosition()):
+                    has = True
+                    break
+            if has:
+                continue
+            done = False
+            y = y0 + 0.4
+            while y < y1 and not done:
+                x = x0 + 0.4
+                while x < x1 and not done:
+                    p = pt(x, y)
+                    if ol.PointInside(p) and ol.PointInside(pt(x + 0.45, y)) and ol.PointInside(pt(x - 0.45, y)) \
+                            and ol.PointInside(pt(x, y + 0.45)) and ol.PointInside(pt(x, y - 0.45)) \
+                            and via_ok(x, y, obs, clear=0.2):
+                        add_via(board, x, y, gnd)
+                        obs.append((x - 0.25, y - 0.25, x + 0.25, y + 0.25))
+                        n += 1
+                        done = True
+                    x += 0.25
+                y += 0.25
+    return n
+
+
 def finish():
     board = pcbnew.LoadBoard(PCB)
     ses = os.path.join(OUT, "board.ses")
@@ -443,18 +520,25 @@ def finish():
     print(f"SES import: {nw} track segments, {nv} vias")
     gnd = board.FindNet("GND")
     nf = gnd_fanout(board)
+    # SA818 supplies: In2 copper areas under each radio, reached by vias next to every pad
+    vrf_v = add_zone(board, pcbnew.In2_Cu, board.FindNet("VRF_V"), 2)
+    set_outline(vrf_v, [(0.8, 21.0), (24.0, 21.0), (24.0, 73.0), (0.8, 73.0)])
+    vrf_u = add_zone(board, pcbnew.In2_Cu, board.FindNet("VRF_U"), 2)
+    set_outline(vrf_u, [(62.0, 21.0), (99.2, 21.0), (99.2, 73.0), (62.0, 73.0)])
+    nf += gnd_fanout(board, "VRF_V") + gnd_fanout(board, "VRF_U")
     obs = obstacles_all(board)
     paths = []
     for b, sma, dc, f2, f1, mod in (("V", "J101", "DC101", "FL102", "FL101", "U101"),
                                     ("U", "J201", "DC201", "FL202", "FL201", "U201")):
-        pts = [pad_xy(board, sma, "1")[:2], pad_xy(board, dc, "2")[:2], pad_xy(board, dc, "1")[:2],
-               pad_xy(board, f1, "1")[:2]]
-        paths.append(pts)
+        paths.append([pad_xy(board, sma, "1")[:2], pad_xy(board, dc, "2")[:2]])
+        paths.append([pad_xy(board, dc, "1")[:2], pad_xy(board, f1, "1")[:2]])
     nv = sum(fence(board, p, gnd, obs) for p in paths)
     for layer in (pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In2_Cu):
         add_zone(board, layer, gnd, 0)
     n = stitch(board)
-    print(f"GND fan-out vias: {nf}, RF fence vias: {nv}")
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    n += stitch_islands(board)
+    print(f"fan-out vias: {nf}, RF fence vias: {nv}")
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     board.Save(PCB)
     rep = os.path.join(OUT, "drc.txt")

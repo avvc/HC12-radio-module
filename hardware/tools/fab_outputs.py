@@ -60,7 +60,7 @@ def gerbers():
     os.makedirs(gd)
     layers = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts"
     run("kicad-cli", "pcb", "export", "gerbers", "--layers", layers, "--subtract-soldermask",
-        "--no-x2", "--use-drill-file-origin", "-o", gd + "/", PCB)
+        "--no-x2", "-o", gd + "/", PCB)
     run("kicad-cli", "pcb", "export", "drill", "--format", "excellon", "--excellon-separate-th",
         "--generate-map", "--map-format", "gerberx2", "-o", gd + "/", PCB)
     z = os.path.join(OUT, NAME + "-gerbers.zip")
@@ -90,7 +90,7 @@ def bom_cpl():
                         ("2.2nF", "220pF") else val, fp), "")])
     pos = os.path.join(PRJ, "out", "pos.csv")
     run("kicad-cli", "pcb", "export", "pos", "--format", "csv", "--units", "mm", "--side", "front",
-        "--use-drill-file-origin", "-o", pos, PCB)
+        "-o", pos, PCB)
     keep = {r for refs in groups.values() for r in refs}
     with open(pos) as fi, open(os.path.join(OUT, "cpl-jlcpcb.csv"), "w", newline="") as fo:
         w = csv.writer(fo)

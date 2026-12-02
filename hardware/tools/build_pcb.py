@@ -70,6 +70,9 @@ FIXED = {
     "FL202": (88.0, 27.0, 90),
     "FL201": (88.0, 31.3, 90),
     "U201": (76.0, 48.85, 90),
+    # --- SA818 supply ferrites at the top of the power area, below each radio
+    "FB3": (21.0, 70.5, 0),
+    "FB4": (63.5, 70.5, 0),
     # --- detectors next to the couplers
     "U301": (15.0, 12.5, 0),             # VHF FWD
     "C104": (6.6, 24.5, 0),              # VHF 470uF bulk at the SA818 VBAT pin
@@ -106,7 +109,7 @@ FIXED = {
     "J502": (90.3, 85.5, 270),           # TRRS jack, right edge
     "J501": (56.5, 94.0, 0),           # speaker JST-PH (horizontal)
     "J503": (76.0, 94.0, 0),           # mic JST-PH
-    "J601": (46.0, 94.0, 0),           # PTT JST-PH
+    "J601": (47.0, 94.0, 0),           # PTT JST-PH
     "SW601": (62.0, 81.5, 0),            # encoder
     # --- LEDs top centre
     "D601": (47.0, 15.0, 0), "D602": (51.0, 15.0, 0),

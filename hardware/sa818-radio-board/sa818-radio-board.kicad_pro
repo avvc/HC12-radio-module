@@ -239,6 +239,23 @@
       },
       {
         "bus_width": 12,
+        "clearance": 0.15,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "PowerFine",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.3,
+        "via_diameter": 0.5,
+        "via_drill": 0.25,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
         "clearance": 0.25,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
@@ -252,6 +269,23 @@
         "track_width": 0.38,
         "via_diameter": 0.5,
         "via_drill": 0.25,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "RFSupply",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.8,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
         "wire_width": 6
       }
     ],
@@ -268,10 +302,6 @@
       {
         "netclass": "Power",
         "pattern": "*VSYS"
-      },
-      {
-        "netclass": "Power",
-        "pattern": "VRF_*"
       },
       {
         "netclass": "Power",
@@ -303,31 +333,35 @@
       },
       {
         "netclass": "Power",
-        "pattern": "*CHG_SW"
-      },
-      {
-        "netclass": "Power",
-        "pattern": "*CHG_PMID"
-      },
-      {
-        "netclass": "Power",
-        "pattern": "*BB_L*"
-      },
-      {
-        "netclass": "Power",
-        "pattern": "VAMP"
-      },
-      {
-        "netclass": "Power",
-        "pattern": "+3V3"
-      },
-      {
-        "netclass": "Power",
         "pattern": "*SPK_*"
       },
       {
         "netclass": "Power",
         "pattern": "*FS_D*"
+      },
+      {
+        "netclass": "PowerFine",
+        "pattern": "+3V3"
+      },
+      {
+        "netclass": "PowerFine",
+        "pattern": "*CHG_SW"
+      },
+      {
+        "netclass": "PowerFine",
+        "pattern": "*CHG_PMID"
+      },
+      {
+        "netclass": "PowerFine",
+        "pattern": "*BB_L*"
+      },
+      {
+        "netclass": "PowerFine",
+        "pattern": "VAMP"
+      },
+      {
+        "netclass": "RFSupply",
+        "pattern": "VRF_*"
       },
       {
         "netclass": "RF",
