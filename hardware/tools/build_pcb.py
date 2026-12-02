@@ -61,18 +61,18 @@ FIXED = {
     # --- VHF RF chain (x = 25) and module
     "J101": (25.0, 2.1, 180),            # SMA VHF on the top edge
     "DC101": (25.0, 22.5, 90),           # coupler: OUT at top, IN at bottom
-    "FL102": (25.0, 26.6, 90),
-    "FL101": (25.0, 30.6, 90),
+    "FL102": (25.0, 27.0, 90),
+    "FL101": (25.0, 31.3, 90),
     "U101": (13.0, 48.85, 90),           # SA818-V, ANT pad at (22.3, 35.5)
     # --- UHF RF chain (x = 88) and module
     "J201": (88.0, 2.1, 180),
     "DC201": (88.0, 22.5, 90),
-    "FL202": (88.0, 26.6, 90),
-    "FL201": (88.0, 30.6, 90),
+    "FL202": (88.0, 27.0, 90),
+    "FL201": (88.0, 31.3, 90),
     "U201": (76.0, 48.85, 90),
     # --- detectors next to the couplers
     "U301": (15.0, 12.5, 0),             # VHF FWD
-    "C104": (6.0, 24.5, 0),              # VHF 470uF bulk at the SA818 VBAT pin
+    "C104": (6.6, 24.5, 0),              # VHF 470uF bulk at the SA818 VBAT pin
     "C204": (68.5, 24.5, 0),             # UHF 470uF bulk
     "U302": (37.0, 14.0, 0),             # VHF REF
     "U303": (78.0, 12.5, 0),             # UHF FWD
@@ -89,25 +89,25 @@ FIXED = {
     "U407": (33.0, 26.0, 0),             # ADS1115 #1
     "U408": (58.0, 24.0, 0),             # ADS1115 #2
     # --- power
-    "J1": (10.0, 96.2, 0),               # USB-C bottom edge
+    "J1": (12.5, 96.2, 0),               # USB-C bottom edge
     "J2": (27.0, 87.6, 0),               # DC jack bottom edge
     "U1": (16.0, 79.0, 0),               # BQ25895
     "L1": (24.0, 75.0, 0),
     "J3": (37.5, 95.0, 0),               # battery JST-XH
     "U2": (44.0, 86.0, 0),               # DW01A
-    "Q2": (44.0, 90.5, 0),               # FS8205A
-    "SW1": (3.0, 72.0, 90),              # power slide switch on the left edge
+    "Q2": (46.5, 89.0, 0),               # FS8205A
+    "SW1": (3.0, 74.5, 90),              # power slide switch on the left edge
     "U3": (40.0, 74.0, 0),               # TPS63001
     "L2": (46.0, 74.0, 0),
     # --- audio / UI
     "U501": (60.0, 73.0, 0),             # 74LVC2G66
     "U502": (68.0, 73.0, 0),             # PAM8302
     "U503": (80.0, 73.0, 0),             # TDA1308
-    "J502": (90.3, 89.0, 270),           # TRRS jack, right edge
-    "J501": (58.0, 97.6, 180),           # speaker JST-PH (horizontal)
-    "J503": (67.0, 97.6, 180),           # mic JST-PH
-    "J601": (49.0, 97.6, 180),           # PTT JST-PH
-    "SW601": (62.0, 83.0, 0),            # encoder
+    "J502": (90.3, 85.5, 270),           # TRRS jack, right edge
+    "J501": (56.5, 97.2, 180),           # speaker JST-PH (horizontal)
+    "J503": (67.0, 97.2, 180),           # mic JST-PH
+    "J601": (46.0, 97.2, 180),           # PTT JST-PH
+    "SW601": (62.0, 81.5, 0),            # encoder
     # --- LEDs top centre
     "D601": (47.0, 15.0, 0), "D602": (51.0, 15.0, 0),
     "D603": (55.0, 15.0, 0), "D604": (59.0, 15.0, 0),

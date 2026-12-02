@@ -54,6 +54,7 @@ def write_project_rules():
     r = d["board"]["design_settings"]["rules"]
     r.update(min_clearance=0.15, min_track_width=0.15, min_via_diameter=0.45, min_through_hole_diameter=0.25,
              min_copper_edge_clearance=0.3, min_hole_clearance=0.25)
+    r["min_through_hole_diameter"] = 0.2  # QFN thermal vias (JLC 4-layer allows 0.15-0.2 mm)
     d["board"]["design_settings"]["track_widths"] = [0.0, 0.2, 0.38, 0.6, 1.0]
     d["board"]["design_settings"]["via_dimensions"] = [{"diameter": 0.0, "drill": 0.0},
                                                        {"diameter": 0.5, "drill": 0.25},
@@ -220,13 +221,45 @@ def fix_dsn(path):
     import re
     s = open(path).read()
     # drop In1 from the router's view entirely: layer, plane and every per-layer shape/keepout on it
-    s = re.sub(r'\n\s*\(plane GND \(polygon In1\.Cu 0 [^)]*\)\)', "", s)
-    s = re.sub(r'\n\s*\(layer In1\.Cu\s*\(type [a-z]+\)\s*\(property\s*\(index \d+\)\s*\)\s*\)', "", s)
-    s = re.sub(r'\n[^\n]*\((?:circle|path|rect|polygon) In1\.Cu[^\n]*', "", s)
-    s = re.sub(r'\n\s*\(net GND\s*\(pins[^)]*\)\s*\)', "", s)
-    s = re.sub(r'\(via [^\n]*\(net GND\)\(type route\)\)\n', "", s)
-    s = re.sub(r'(\(wire [^\n]*\n?[^\n]*\(net "?[^)]*RF_[^)]*\)\s*\(type )route', r'\1protect', s)
-    s = re.sub(r'(\(class [^\n]*?) GND( |\n|\))', r'\1\2', s)
+    sys.path.insert(0, HERE)
+    from kisexp import parse, dump
+    s = s.replace('(string_quote ")', "(string_quote QUOTECHAR)")
+    tree = parse(s)[0]
+
+    def on_in1(node):
+        if not isinstance(node, list) or not node:
+            return False
+        if node[0] == "layer" and len(node) > 1 and node[1] == "In1.Cu":
+            return True
+        if node[0] in ("shape", "keepout", "plane", "via_keepout", "wire_keepout"):
+            return any(isinstance(c, list) and len(c) > 1 and c[1] == "In1.Cu" for c in node)
+        return False
+
+    def netname(node):
+        for c in node:
+            if isinstance(c, list) and c and c[0] == "net" and len(c) > 1:
+                return c[1].strip('"')
+        return None
+
+    def prune(node):
+        out = []
+        for c in node:
+            if on_in1(c):
+                continue
+            if isinstance(c, list) and c:
+                if c[0] == "net" and len(c) > 1 and c[1] == "GND" and any(
+                        isinstance(x, list) and x and x[0] == "pins" for x in c):
+                    continue  # GND is not routed: planes + fan-out vias
+                if c[0] == "via" and netname(c) == "GND":
+                    continue
+                if c[0] == "class":
+                    c = [x for x in c if x != "GND"]
+                if c[0] == "wire" and "RF_" in (netname(c) or ""):
+                    c = [["type", "protect"] if isinstance(x, list) and x and x[0] == "type" else x for x in c]
+                c = prune(c)
+            out.append(c)
+        return out
+    s = dump(prune(tree)).replace("(string_quote QUOTECHAR)", '(string_quote ")')
     open(path, "w").write(s)
 
 
