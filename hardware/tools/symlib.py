@@ -211,6 +211,48 @@ def custom_symbols():
         bottom=[("7", "GND", "passive")],
         width=27.94, keywords="directional coupler SWR",
     )
+    S["SC16IS752"] = make_ic(
+        "SC16IS752", "U", "Package_SO:TSSOP-28_4.4x9.7mm_P0.65mm",
+        "NXP SC16IS752 dual UART with I2C/SPI interface, 64-byte FIFOs, 8 GPIO, TSSOP-28",
+        left=[("5", "~{RESET}", "input"), ("15", "~{IRQ}", "open_collector"), ("10", "A0/~{CS}", "input"),
+              ("11", "A1/SI", "input"), ("12", "n.c./SO", "output"), ("13", "SCL/SCLK", "input"),
+              ("14", "SDA/VSS", "bidirectional"), ("9", "I2C/~{SPI}", "input"), None,
+              ("6", "XTAL1", "input"), ("7", "XTAL2", "output")],
+        right=[("3", "TXA", "output"), ("4", "RXA", "input"), ("1", "~{RTSA}", "output"), ("2", "~{CTSA}", "input"),
+               None, ("23", "TXB", "output"), ("24", "RXB", "input"), ("17", "~{RTSB}", "output"),
+               ("16", "~{CTSB}", "input"), None,
+               ("18", "GPIO0", "bidirectional"), ("19", "GPIO1", "bidirectional"), ("20", "GPIO2", "bidirectional"),
+               ("21", "GPIO3", "bidirectional"), ("25", "GPIO4", "bidirectional"), ("26", "GPIO5", "bidirectional"),
+               ("27", "GPIO6", "bidirectional"), ("28", "GPIO7", "bidirectional")],
+        top=[("8", "VDD", "power_in")], bottom=[("22", "VSS", "power_in")],
+        width=22.86, datasheet="https://www.nxp.com/docs/en/data-sheet/SC16IS752_SC16IS762.pdf",
+        keywords="UART I2C bridge",
+    )
+    S["74LVC1G123"] = make_ic(
+        "74LVC1G123", "U", "Package_SO:VSSOP-8_2.3x2mm_P0.5mm",
+        "Single retriggerable monostable multivibrator with Schmitt-trigger inputs (US8/VSSOP-8)",
+        left=[("1", "~{A}", "input"), ("2", "B", "input"), ("3", "~{CLR}", "input"), None,
+              ("6", "Cext", "passive"), ("7", "RCext", "passive")],
+        right=[("5", "Q", "output")],
+        top=[("8", "VCC", "power_in")], bottom=[("4", "GND", "power_in")],
+        width=12.7, keywords="monostable watchdog",
+    )
+    S["74LVC2G66"] = make_ic(
+        "74LVC2G66", "U", "Package_SO:VSSOP-8_2.3x2mm_P0.5mm",
+        "Dual bilateral analog switch, control high = ON (US8/VSSOP-8)",
+        left=[("1", "1Y/Z", "passive"), ("7", "1E", "input"), None, ("5", "2Y/Z", "passive"), ("3", "2E", "input")],
+        right=[("2", "1Z/Y", "passive"), None, None, ("6", "2Z/Y", "passive")],
+        top=[("8", "VCC", "power_in")], bottom=[("4", "GND", "power_in")],
+        width=12.7, keywords="analog switch",
+    )
+    S["TDA1308"] = make_ic(
+        "TDA1308", "U", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+        "Class-AB stereo headphone driver, 3-7 V single supply, SOIC-8",
+        left=[("3", "INA+", "input"), ("2", "INA-", "input"), None, ("5", "INB+", "input"), ("6", "INB-", "input")],
+        right=[("1", "OUTA", "output"), None, None, ("7", "OUTB", "output")],
+        top=[("8", "VDD", "power_in")], bottom=[("4", "VSS", "power_in")],
+        width=12.7, keywords="headphone amplifier",
+    )
     return S
 
 

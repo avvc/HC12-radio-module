@@ -183,7 +183,7 @@ class Project:
             nlines = 0
             if note:
                 import textwrap
-                width_chars = max(60, int(min(bw, xmax - x) / 1.05))
+                width_chars = min(150, max(60, int(min(bw, xmax - x) / 1.05)))
                 lines = textwrap.wrap(note, width_chars)
                 nlines = len(lines)
                 texts.append(("\n".join(lines), x, y + 1.6, 1.27))
