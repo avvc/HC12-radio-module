@@ -210,9 +210,25 @@ def coupler_rect(board, ref):
     x2, y2, _ = pad_xy(board, ref, "2")
     if abs(x1 - x2) < 0.01:      # vertical
         lo, hi = sorted((y1, y2))
-        return (x1 - 1.75, lo - 0.3, x1 + 1.75, hi + 0.3)
+        return (x1 - 2.5, lo - 0.7, x1 + 2.5, hi + 0.7)
     lo, hi = sorted((x1, x2))
-    return (lo - 0.3, y1 - 1.75, hi + 0.3, y1 + 1.75)
+    return (lo - 0.7, y1 - 2.5, hi + 0.7, y1 + 2.5)
+
+
+def coupler_stubs(board, ref, length=1.5):
+    """Short RF stubs leading the four coupled ports out of the coupler keepout."""
+    x1, y1, _ = pad_xy(board, ref, "1")
+    x2, y2, _ = pad_xy(board, ref, "2")
+    vertical = abs(x1 - x2) < 0.01
+    for num in ("3", "4", "5", "6"):
+        x, y, net = pad_xy(board, ref, num)
+        if vertical:
+            d = 1 if x > x1 else -1
+            end = (x + d * length, y)
+        else:
+            d = 1 if y > y1 else -1
+            end = (x, y + d * length)
+        track(board, [(x, y), end], net, width=W_RF)
 
 
 def add_coupler_keepout(board, ref):
@@ -277,6 +293,7 @@ def prep():
     gnd = board.FindNet("GND")
     paths = rf_routes(board)
     for dc in ("DC101", "DC201"):
+        coupler_stubs(board, dc)
         add_coupler_keepout(board, dc)
     add_edge_keepouts(board)
     vrf_trunk(board, "FB3", "U101")
@@ -338,7 +355,7 @@ def fix_dsn(path):
                     continue
                 if c[0] == "class":
                     c = [x for x in c if isinstance(x, list) or x.strip('"') not in NOT_ROUTED]
-                if c[0] == "wire" and ("RF_" in (netname(c) or "") or (netname(c) or "").startswith("VRF_")):
+                if c[0] == "wire" and any(k in (netname(c) or "") for k in ("RF_", "CPL_")):
                     c = [["type", "protect"] if isinstance(x, list) and x and x[0] == "type" else x for x in c]
                 c = prune(c)
             out.append(c)
@@ -469,10 +486,8 @@ def import_ses(board, path):
             continue
         for w in find(net, "wire"):
             path_ = find1(w, "path")
-            if "RF_" in name and not name.startswith("VRF_"):
-                continue
-            if name.startswith("VRF_") and any(isinstance(x, list) and x[:2] == ["type", "protect"] for x in w):
-                continue
+            if any(isinstance(x, list) and x[:2] == ["type", "protect"] for x in w):
+                continue  # hand-routed wire, already on the board
             layer, width = path_[1], float(path_[2]) * scale
             xy = [float(v) * scale for v in path_[3:] if not isinstance(v, list)]
             pts = [(xy[i] - OX, -xy[i + 1] - OY) for i in range(0, len(xy) - 1, 2)]
@@ -623,6 +638,10 @@ def finish():
     ses = os.path.join(OUT, "board.ses")
     nw, nv = import_ses(board, ses)
     print(f"SES import: {nw} track segments, {nv} vias")
+    # the coupler keepouts only guided the autorouter; the copper rules handle the rest
+    for z in [board.GetArea(i) for i in range(board.GetAreaCount())]:
+        if z.GetIsRuleArea() and z.GetLayer() == pcbnew.F_Cu and not z.IsOnLayer(pcbnew.B_Cu):
+            board.Remove(z)
     gnd = board.FindNet("GND")
     nf = gnd_fanout(board)
     # SA818 supplies: In2 copper areas under each radio, reached by vias next to every pad
