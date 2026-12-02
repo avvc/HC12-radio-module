@@ -215,7 +215,7 @@ def coupler_rect(board, ref):
     return (lo - 0.7, y1 - 2.5, hi + 0.7, y1 + 2.5)
 
 
-def coupler_stubs(board, ref, length=0.9):
+def coupler_stubs(board, ref, length=1.25):
     """Short RF stubs leading the four coupled ports out of the coupler keepout."""
     x1, y1, _ = pad_xy(board, ref, "1")
     x2, y2, _ = pad_xy(board, ref, "2")
