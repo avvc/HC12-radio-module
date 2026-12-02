@@ -72,7 +72,7 @@ FIXED = {
     "U201": (76.0, 48.85, 90),
     # --- SA818 supply ferrites at the top of the power area, below each radio
     "FB3": (21.0, 70.5, 0),
-    "FB4": (63.5, 70.5, 0),
+    "FB4": (62.0, 68.8, 0),
     # --- detectors next to the couplers
     "U301": (15.0, 12.5, 0),             # VHF FWD
     "C104": (6.6, 24.5, 0),              # VHF 470uF bulk at the SA818 VBAT pin
@@ -100,8 +100,8 @@ FIXED = {
     "U2": (44.0, 86.0, 0),               # DW01A
     "Q2": (48.5, 86.5, 0),               # FS8205A
     "SW1": (3.0, 74.5, 90),              # power slide switch on the left edge
-    "U3": (40.0, 74.0, 0),               # TPS63001
-    "L2": (46.0, 74.0, 0),
+    "U3": (40.0, 74.0, 180),             # TPS63001 (L pins face the inductor)
+    "L2": (45.0, 74.0, 90),
     # --- audio / UI
     "U501": (60.0, 73.0, 0),             # 74LVC2G66
     "U502": (68.0, 73.0, 0),             # PAM8302

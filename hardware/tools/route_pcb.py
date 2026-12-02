@@ -204,9 +204,9 @@ def coupler_rect(board, ref):
     x2, y2, _ = pad_xy(board, ref, "2")
     if abs(x1 - x2) < 0.01:      # vertical
         lo, hi = sorted((y1, y2))
-        return (x1 - 2.3, lo + 0.25, x1 + 2.3, hi - 0.25)
+        return (x1 - 1.75, lo + 0.5, x1 + 1.75, hi - 0.5)
     lo, hi = sorted((x1, x2))
-    return (lo + 0.25, y1 - 2.3, hi - 0.25, y1 + 2.3)
+    return (lo + 0.5, y1 - 1.75, hi - 0.5, y1 + 1.75)
 
 
 def add_coupler_keepout(board, ref):
@@ -260,8 +260,7 @@ def prep():
     for dc in ("DC101", "DC201"):
         add_coupler_keepout(board, dc)
     add_edge_keepouts(board)
-    obs = obstacles(board)
-    nv = sum(fence(board, p, gnd, obs) for p in paths)
+    nv = 0  # fence vias are added after routing (finish), so the router never collides with them
     # planes: In1 solid GND (RF reference); outer layers and In2 get GND fill after routing
     # only the In1 plane goes to the autorouter; outer/In2 GND fills would look like full-layer obstacles
     add_zone(board, pcbnew.In1_Cu, gnd, 0)
@@ -538,6 +537,7 @@ def finish():
     n = stitch(board)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     n += stitch_islands(board)
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     print(f"fan-out vias: {nf}, RF fence vias: {nv}")
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     board.Save(PCB)
