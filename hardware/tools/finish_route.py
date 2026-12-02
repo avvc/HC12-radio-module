@@ -381,3 +381,53 @@ def ripup_and_route(board, gnd_pad, neighbour_nets):
             commit(board, pth, net)
             tree += pth + goal
     return ok
+
+
+def via_next_to_pad(board, ref, num, net="GND", vd=0.45, vh=0.2, clear=0.16):
+    """Place a via (to the plane) beside a pad, connected by a short F.Cu track, using exact
+    shape collision checks against all other-net copper. Returns True on success."""
+    ni = board.FindNet(net)
+    fp = board.FindFootprintByReference(ref)
+    p = [q for q in fp.Pads() if q.GetNumber() == num][0]
+    c = p.GetPosition()
+    cx, cy = pcbnew.ToMM(c.x) - OX, pcbnew.ToMM(c.y) - OY
+    bb = p.GetBoundingBox()
+    hx, hy = pcbnew.ToMM(bb.GetWidth()) / 2, pcbnew.ToMM(bb.GetHeight()) / 2
+    cands = []
+    for d in [0.05 * k for k in range(3, 40)]:
+        for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (1, -1), (-1, 1), (1, 1)):
+            cands.append((cx + dx * (hx + d + vd / 2), cy + dy * (hy + d + vd / 2)))
+    layers = (pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.B_Cu)
+    others = [t for t in board.GetTracks() if t.GetNetname() != net]
+    opads = [q for f2 in board.GetFootprints() for q in f2.Pads() if q.GetNetname() != net]
+    for x, y in cands:
+        if x < 1 or y < 1 or x > 99 or y > 99:
+            continue
+        v = pcbnew.PCB_VIA(board)
+        v.SetPosition(pcbnew.VECTOR2I(mm(OX + x), mm(OY + y)))
+        v.SetWidth(mm(vd))
+        v.SetDrill(mm(vh))
+        v.SetNet(ni)
+        t = pcbnew.PCB_TRACK(board)
+        t.SetStart(c)
+        t.SetEnd(v.GetPosition())
+        t.SetWidth(mm(0.2))
+        t.SetLayer(pcbnew.F_Cu)
+        t.SetNet(ni)
+        bad = False
+        for o in others + opads:
+            for lay in layers:
+                if not o.IsOnLayer(lay):
+                    continue
+                sh = o.GetEffectiveShape(lay)
+                if sh.Collide(v.GetEffectiveShape(lay), mm(clear)) or \
+                        (lay == pcbnew.F_Cu and sh.Collide(t.GetEffectiveShape(lay), mm(clear))):
+                    bad = True
+                    break
+            if bad:
+                break
+        if not bad:
+            board.Add(v)
+            board.Add(t)
+            return (round(x, 2), round(y, 2))
+    return None

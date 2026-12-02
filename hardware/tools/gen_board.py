@@ -323,7 +323,7 @@ ct.block("SC16IS752 dual UART (I2C 0x4D): UART A = VHF, UART B = UHF", [
          {"8": "+3V3", "22": "GND", "5": "UB_RST_N", "15": "IO_INT", "10": "GND", "11": "GND", "12": None,
           "13": "I2C_SCL", "14": "I2C_SDA", "9": "+3V3", "6": "UB_X1", "7": "UB_X2",
           "3": "UART_A_TX", "4": "UART_A_RX", "1": None, "2": "GND",
-          "23": "UART_B_TX", "24": "UART_B_RX", "17": None, "16": "GND",
+          "23": "UART_B_TX", "24": "UART_B_RX", "17": "UB_RTSB_CTSB", "16": "UB_RTSB_CTSB",
           "18": "AF_EN_V", "19": "AF_EN_U", "20": "HS_MIC_EN", "21": "HP_DET",
           "25": "TP_UB_GPIO4", "26": "TP_UB_GPIO5", "27": "TP_UB_GPIO6", "28": "TP_UB_GPIO7"}),
     C("100nF", "+3V3", "GND"),
@@ -388,13 +388,13 @@ ct.block("PTT logic + hardware TX watchdog", [
 ct.block("ADS1115 x2 (0x48, 0x49): power meters, temperatures, voltages", [
     Part(ref("U"), "Analog_ADC:ADS1115IDGS", "ADS1115IDGS", "Package_SO:TSSOP-10_3x3mm_P0.5mm",
          {"8": "+3.3VA", "3": "GND", "4": "FWD_V", "5": "REF_V", "6": "NTC_V",
-          "7": "VBAT_SENSE", "1": "GND", "10": "I2C_SCL", "9": "I2C_SDA", "2": "TP_ADC1_ALRT"}),
+          "7": "VBAT_SENSE", "1": "GND", "10": "I2C_SCL", "9": "I2C_SDA", "2": "GND"}),
     C("100nF", "+3.3VA", "GND"),
     Part(ref("U"), "Analog_ADC:ADS1115IDGS", "ADS1115IDGS", "Package_SO:TSSOP-10_3x3mm_P0.5mm",
          {"8": "+3.3VA", "3": "GND", "4": "FWD_U", "5": "REF_U", "6": "NTC_U",
           "7": "VIN_SENSE", "1": "+3.3VA", "10": "I2C_SCL", "9": "I2C_SDA", "2": "TP_ADC2_ALRT"}),
     C("100nF", "+3.3VA", "GND"),
-    TP("TP_ADC1_ALRT", "ADC1 ALERT"), TP("TP_ADC2_ALRT", "ADC2 ALERT"),
+    TP("TP_ADC1_ALRT", "spare pad"), TP("TP_ADC2_ALRT", "ADC2 ALERT"),
 ], note="#1: VHF fwd/ref, VHF temp, battery/2. #2: UHF fwd/ref, UHF temp, VIN x 0.18.")
 
 ct.block("I2C bus + ESP32 host connector", [
