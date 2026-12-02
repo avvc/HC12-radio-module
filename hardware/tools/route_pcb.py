@@ -203,8 +203,29 @@ def prep():
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     board.Save(PCB)
     os.makedirs(OUT, exist_ok=True)
-    ok = pcbnew.ExportSpecctraDSN(board, os.path.join(OUT, "board.dsn"))
+    dsn = os.path.join(OUT, "board.dsn")
+    ok = pcbnew.ExportSpecctraDSN(board, dsn)
+    fix_dsn(dsn)
     print(f"prep: RF routed, {nv} fence vias, DSN export {'ok' if ok else 'FAILED'}")
+
+
+def fix_dsn(path):
+    """Make the DSN autorouter friendly.
+
+    - The In1 GND plane is replaced by a wire keepout: no traces on In1, but vias may pass
+      (Freerouting treats a plane as a solid obstacle for other nets' vias).
+    - GND is removed from the routed nets: GND pads get their own vias afterwards.
+    - Hand-routed RF wires are protected so the router keeps them.
+    """
+    import re
+    s = open(path).read()
+    s = re.sub(r'\(plane GND \(polygon In1\.Cu 0 ([^)]*)\)\)',
+               lambda m: f"(wire_keepout (polygon In1.Cu 0 {m.group(1)}))", s)
+    s = re.sub(r'\n\s*\(net GND\s*\(pins[^)]*\)\s*\)', "", s)
+    s = re.sub(r'\(via [^\n]*\(net GND\)\(type route\)\)\n', "", s)
+    s = re.sub(r'(\(wire [^\n]*\n?[^\n]*\(net "?[^)]*RF_[^)]*\)\s*\(type )route', r'\1protect', s)
+    s = re.sub(r'(\(class [^\n]*?) GND( |\n|\))', r'\1\2', s)
+    open(path, "w").write(s)
 
 
 def stitch(board, step=5.0):
@@ -230,15 +251,100 @@ def stitch(board, step=5.0):
     return n
 
 
+def obstacles_all(board):
+    """Pads, tracks (as thin segments sampled into boxes) and vias, in mm."""
+    obs = []
+    for fp in board.GetFootprints():
+        for p in fp.Pads():
+            b = p.GetBoundingBox()
+            obs.append((pcbnew.ToMM(b.GetLeft()) - OX, pcbnew.ToMM(b.GetTop()) - OY,
+                        pcbnew.ToMM(b.GetRight()) - OX, pcbnew.ToMM(b.GetBottom()) - OY))
+        if fp.GetReference() in ("U101", "U201"):
+            b = fp.GetBoundingBox(False, False)
+            obs.append((pcbnew.ToMM(b.GetLeft()) - OX, pcbnew.ToMM(b.GetTop()) - OY,
+                        pcbnew.ToMM(b.GetRight()) - OX, pcbnew.ToMM(b.GetBottom()) - OY))
+    for t in board.GetTracks():
+        w = pcbnew.ToMM(t.GetWidth()) / 2
+        if t.GetClass() == "PCB_VIA":
+            p = t.GetPosition()
+            x, y = pcbnew.ToMM(p.x) - OX, pcbnew.ToMM(p.y) - OY
+            obs.append((x - w, y - w, x + w, y + w))
+            continue
+        a, b = t.GetStart(), t.GetEnd()
+        x0, y0 = pcbnew.ToMM(a.x) - OX, pcbnew.ToMM(a.y) - OY
+        x1, y1 = pcbnew.ToMM(b.x) - OX, pcbnew.ToMM(b.y) - OY
+        L = max(math.hypot(x1 - x0, y1 - y0), 1e-6)
+        k = 0.0
+        while k <= L:
+            x, y = x0 + (x1 - x0) * k / L, y0 + (y1 - y0) * k / L
+            obs.append((x - w, y - w, x + w, y + w))
+            k += max(w, 0.1)
+        obs.append((x1 - w, y1 - w, x1 + w, y1 + w))
+    return obs
+
+
+def gnd_fanout(board):
+    """Give every GND SMD pad a via to the In1 plane, right next to the pad."""
+    gnd = board.FindNet("GND")
+    obs = obstacles_all(board)
+    n = 0
+    for fp in board.GetFootprints():
+        for p in fp.Pads():
+            if p.GetNetname() != "GND" or p.GetAttribute() != pcbnew.PAD_ATTRIB_SMD:
+                continue
+            c = p.GetPosition()
+            cx, cy = pcbnew.ToMM(c.x) - OX, pcbnew.ToMM(c.y) - OY
+            b = p.GetBoundingBox()
+            hx = (pcbnew.ToMM(b.GetWidth())) / 2
+            hy = (pcbnew.ToMM(b.GetHeight())) / 2
+            # obstacles without this pad itself
+            own = (cx - hx - 0.01, cy - hy - 0.01, cx + hx + 0.01, cy + hy + 0.01)
+            local = [o for o in obs if not (o[0] >= own[0] and o[1] >= own[1] and o[2] <= own[2] and o[3] <= own[3])]
+            done = False
+            for d in (0.55, 0.8, 1.1):
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, 1), (1, -1), (-1, -1)):
+                    x = cx + dx * (hx + d)
+                    y = cy + dy * (hy + d)
+                    if not via_ok(x, y, local, clear=0.2):
+                        continue
+                    # the short connecting track must not touch other copper either
+                    mx, my = (cx + x) / 2, (cy + y) / 2
+                    if dx and dy:
+                        continue
+                    seg_ok = all(not (o[0] - 0.3 < mx < o[2] + 0.3 and o[1] - 0.3 < my < o[3] + 0.3) for o in local
+                                 if not (o[0] <= cx <= o[2] and o[1] <= cy <= o[3]))
+                    if not seg_ok and d > 0.6:
+                        continue
+                    add_via(board, x, y, gnd)
+                    track(board, [(cx, cy), (x, y)], gnd, width=0.3)
+                    obs.append((x - 0.25, y - 0.25, x + 0.25, y + 0.25))
+                    n += 1
+                    done = True
+                    break
+                if done:
+                    break
+    return n
+
+
 def finish():
     board = pcbnew.LoadBoard(PCB)
     ses = os.path.join(OUT, "board.ses")
     ok = pcbnew.ImportSpecctraSES(board, ses)
     print("SES import", "ok" if ok else "FAILED")
     gnd = board.FindNet("GND")
+    nf = gnd_fanout(board)
+    obs = obstacles_all(board)
+    paths = []
+    for b, sma, dc, f2, f1, mod in (("V", "J101", "DC101", "FL102", "FL101", "U101"),
+                                    ("U", "J201", "DC201", "FL202", "FL201", "U201")):
+        pts = [pad_xy(board, sma, "1")[:2], pad_xy(board, dc, "2")[:2], pad_xy(board, dc, "1")[:2],
+               pad_xy(board, f1, "1")[:2]]
+        paths.append(pts)
+    nv = sum(fence(board, p, gnd, obs) for p in paths)
     for layer in (pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In2_Cu):
         add_zone(board, layer, gnd, 0)
     n = stitch(board)
+    print(f"GND fan-out vias: {nf}, RF fence vias: {nv}")
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     board.Save(PCB)
     rep = os.path.join(OUT, "drc.txt")
