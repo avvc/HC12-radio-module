@@ -29,7 +29,10 @@ def main(target):
     jd = os.path.join(target, "JLCPCB")
     os.makedirs(jd)
     prod = os.path.join(PRJ, "production")
-    for f in (NAME + "-gerbers.zip", "bom-jlcpcb.csv", "cpl-jlcpcb.csv"):
+    files = ["bom-jlcpcb.csv", "cpl-jlcpcb.csv"]
+    if cfg.VARIANT != "single_rf":   # the RF-only board is not fully routed: no gerbers yet
+        files.insert(0, NAME + "-gerbers.zip")
+    for f in files:
         shutil.copy2(os.path.join(prod, f), jd)
     pd = os.path.join(target, "PDF")
     os.makedirs(pd)

@@ -402,9 +402,12 @@ def via_next_to_pad(board, ref, num, net="GND", vd=0.45, vh=0.2, clear=0.16):
             cands.append((cx + dx * (hx + d + vd / 2), cy + dy * (hy + d + vd / 2)))
     layers = (pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.B_Cu)
     others = [t for t in board.GetTracks() if t.GetNetname() != net]
+    allvias = [t.GetPosition() for t in board.GetTracks() if t.GetClass() == "PCB_VIA"]
     opads = [q for f2 in board.GetFootprints() for q in f2.Pads() if q.GetNetname() != net]
     for x, y in cands:
-        if x < 1 or y < 1 or x > 99 or y > 99:
+        if x < 1 or y < 1 or x > cfg.W - 1 or y > cfg.H - 1:
+            continue
+        if any(math.hypot(pcbnew.ToMM(v.x) - OX - x, pcbnew.ToMM(v.y) - OY - y) < vd + 0.25 for v in allvias):
             continue
         v = pcbnew.PCB_VIA(board)
         v.SetPosition(pcbnew.VECTOR2I(mm(OX + x), mm(OY + y)))

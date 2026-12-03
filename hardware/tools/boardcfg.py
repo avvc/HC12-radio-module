@@ -7,7 +7,8 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 VARIANT = os.environ.get("SA818_VARIANT", "dual")
 
-if VARIANT == "single":
+DIRNAME = None
+if VARIANT in ("single", "single_rf"):
     NAME = "sa818-single"
     W, H = 85.0, 90.0
     # (tag, sma, coupler, filter2, filter1, module, supply ferrite)
@@ -68,6 +69,9 @@ if VARIANT == "single":
     }
     EDGE_GAPS = [(19.5, 30.5)]     # SMA openings on the top edge (x ranges)
     SMA_REFS = ["J101"]
+    if VARIANT == "single_rf":
+        # same schematic and placement; only the RF chain and the SWR/PWR meter are routed
+        DIRNAME = "sa818-single-rf"
 else:
     NAME = "sa818-radio-board"
     W, H = 100.0, 100.0
@@ -79,7 +83,7 @@ else:
     EDGE_GAPS = [(19.5, 30.5), (82.5, 93.5)]
     SMA_REFS = ["J101", "J201"]
 
-PRJ = os.path.normpath(os.path.join(HERE, "..", NAME))
+PRJ = os.path.normpath(os.path.join(HERE, "..", DIRNAME or NAME))
 PCB = os.path.join(PRJ, NAME + ".kicad_pcb")
 PRO = os.path.join(PRJ, NAME + ".kicad_pro")
 MODULES = [c[5] for c in CHAINS]
