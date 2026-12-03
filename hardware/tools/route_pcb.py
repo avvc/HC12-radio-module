@@ -35,7 +35,9 @@ NETCLASSES = [
     ("RFSupply", 0.80, 0.15, 0.60, 0.30, ["VRF_*", "VRF"]),
     ("RF", W_RF, 0.25, 0.50, 0.25, ["*RF_*", "*CPL_*"]),
 ]
-NOT_ROUTED = {"GND"}   # planes / zones + fan-out vias
+NOT_ROUTED = {"GND"}
+# GND fan-out vias before autorouting: cleaner GND, but Freerouting may not finish (time-out)
+PREFANOUT = os.environ.get("SA818_PREFANOUT", "0") == "1"   # planes / zones + fan-out vias
 
 
 def mm(v):
@@ -303,7 +305,8 @@ def prep():
     add_edge_keepouts(board)
     for c in cfg.CHAINS:
         vrf_trunk(board, c[6], c[5])
-    print("GND fan-out before routing:", gnd_fanout(board))
+    if PREFANOUT:
+        print("GND fan-out before routing:", gnd_fanout(board))
     nv = 0  # fence vias are added after routing (finish), so the router never collides with them
     # planes: In1 solid GND (RF reference); outer layers and In2 get GND fill after routing
     # only the In1 plane goes to the autorouter; outer/In2 GND fills would look like full-layer obstacles
@@ -650,7 +653,7 @@ def finish():
         if z.GetIsRuleArea() and z.GetLayer() == pcbnew.F_Cu and not z.IsOnLayer(pcbnew.B_Cu):
             board.Remove(z)
     gnd = board.FindNet("GND")
-    nf = 0
+    nf = 0 if PREFANOUT else gnd_fanout(board)
     # SA818 supplies: In2 copper areas under each radio, reached by vias next to every pad
     for c in cfg.CHAINS:
         mx = pcbnew.ToMM(board.FindFootprintByReference(c[5]).GetPosition().x) - OX
