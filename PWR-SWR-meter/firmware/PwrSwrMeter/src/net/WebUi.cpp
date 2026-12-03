@@ -265,7 +265,7 @@ void handleRequest() {
         *query++ = '\0';
     }
     char path[PATH_MAX_LEN];
-    snprintf(path, sizeof(path), "%s", target);
+    snprintf(path, sizeof(path), "%.*s", (int)(sizeof(path) - 1), target);
     Logger::log(LogLevel::Debug, "web: GET %s", path);
 
     if (strcmp(path, "/") == 0) {

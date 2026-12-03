@@ -182,7 +182,9 @@ void drawMenu(const UiState& ui, const SettingsData& s) {
         Menu::itemLabel(idx, label, sizeof(label));
         Menu::itemValue(idx, s, value, sizeof(value));
         const int valueWidth = (int)strlen(value);
-        snprintf(row, sizeof(row), " %-*.*s%s", width - valueWidth - 2, width - valueWidth - 2, label, value);
+        const int labelWidth = width - valueWidth - 2;   // row = space + label + value, fits the line
+        snprintf(row, sizeof(row), " %-*.*s%.*s", labelWidth, labelWidth, label, (int)(sizeof(row) - 2 - labelWidth),
+                 value);
         const bool sel = idx == ui.menuIndex;
         g().fillRect(0, y, g().width(), MENU_ROW_HEIGHT, sel ? COLOR_SELECT_BG : COLOR_BG);
         g().setTextSize(SIZE_SMALL);
