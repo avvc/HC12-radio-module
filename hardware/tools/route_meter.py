@@ -42,6 +42,12 @@ _src = inspect.getsource(rp.gnd_fanout).replace(
     "                              (0.5, 0.45, 0.2), (0.8, 0.45, 0.2), (1.2, 0.45, 0.2), (1.6, 0.45, 0.2))",
     "((0.6, 0.6, 0.3), (0.9, 0.6, 0.3), (1.2, 0.6, 0.3), (1.6, 0.6, 0.3))")
 _src2 = inspect.getsource(rp.stitch_islands).replace("r=0.225, clear=0.15", "r=0.3, clear=0.2")
+_src = _src.replace("            c = p.GetPosition()\n",
+                    "            c = p.GetPosition()\n"
+                    "            if (fp.GetReference(), p.GetNumber()) in SKIP_FANOUT:\n"
+                    "                continue\n", 1)
+assert "SKIP_FANOUT" in _src
+rp.SKIP_FANOUT = set()
 assert "(0.6, 0.6, 0.3)" in _src and "r=0.3, clear=0.2" in _src2
 exec(_src, rp.__dict__)
 exec(_src2, rp.__dict__)
@@ -102,7 +108,72 @@ def project_files():
 
 CPL_LINKS = [("DC101", "3", "R201", "1"), ("DC101", "3", "R202", "1"), ("DC101", "4", "R101", "1"),
              ("DC102", "3", "R102", "1"), ("DC102", "4", "R206", "1"), ("DC102", "4", "R207", "1")]
+# GND pads in tight spots: their fan-out via is found before autorouting and its room is reserved
+RESERVE = {("U401", "1"), ("U401", "3"), ("C401", "2")}
 rp.NOT_ROUTED = {"GND", "CPL_FWD", "CPL_REF", "/RF/CPL_FWD_T", "/RF/CPL_REF_T"}
+
+
+def reserve_fanout(board):
+    """Find the GND fan-out via spots now, then swap each via and stub for a small keepout so the
+    autorouter leaves the room free; finish() removes the keepouts and places the vias for real."""
+    pads = {}
+    for ref, num in RESERVE:
+        p = [q for q in board.FindFootprintByReference(ref).Pads() if q.GetNumber() == num][0]
+        pads[(p.GetPosition().x, p.GetPosition().y)] = (ref, num)
+    rp.gnd_fanout(board)
+    fan = [t for t in board.GetTracks() if t.GetNetname() == "GND" and t.GetClass() in ("PCB_VIA", "PCB_TRACK")]
+    keep_ends = set()
+    for t in fan:
+        if t.GetClass() == "PCB_TRACK" and (t.GetStart().x, t.GetStart().y) in pads:
+            keep_ends.add((t.GetEnd().x, t.GetEnd().y))
+    gnd_items = []
+    for t in fan:
+        if t.GetClass() == "PCB_TRACK" and (t.GetStart().x, t.GetStart().y) in pads or \
+                t.GetClass() == "PCB_VIA" and (t.GetPosition().x, t.GetPosition().y) in keep_ends:
+            gnd_items.append(t)
+        else:
+            board.Remove(t)      # ordinary fan-out is redone after routing
+    import json
+    rec = [{"via": t.GetClass() == "PCB_VIA", "s": [t.GetStart().x, t.GetStart().y],
+            "e": [t.GetEnd().x, t.GetEnd().y], "w": t.GetWidth(),
+            "drill": t.GetDrillValue() if t.GetClass() == "PCB_VIA" else 0} for t in gnd_items]
+    os.makedirs(OUT, exist_ok=True)
+    json.dump(rec, open(os.path.join(OUT, "fanout.json"), "w"))
+    n = 0
+    for t in gnd_items:
+        if t.GetClass() == "PCB_VIA":
+            p = t.GetPosition()
+            r = t.GetWidth() / 2 + rp.mm(0.22)
+            box = (p.x - r, p.y - r, p.x + r, p.y + r)
+            layers = (pcbnew.F_Cu, pcbnew.B_Cu)
+        else:
+            w = t.GetWidth() / 2 + rp.mm(0.12)
+            s, e = t.GetStart(), t.GetEnd()
+            # start the box at the pad edge, not the pad centre: neighbouring pins stay reachable
+            import math
+            L = math.hypot(e.x - s.x, e.y - s.y)
+            k = min(rp.mm(0.5), L * 0.5) / L if L else 0
+            s = pcbnew.VECTOR2I(int(s.x + (e.x - s.x) * k), int(s.y + (e.y - s.y) * k))
+            box = (min(s.x, e.x) - w, min(s.y, e.y) - w, max(s.x, e.x) + w, max(s.y, e.y) + w)
+            layers = (pcbnew.F_Cu,)
+        for layer in layers:
+            z = pcbnew.ZONE(board)
+            z.SetIsRuleArea(True)
+            z.SetZoneName("fanout")
+            z.SetLayer(layer)
+            z.SetDoNotAllowTracks(True)
+            z.SetDoNotAllowVias(True)
+            z.SetDoNotAllowCopperPour(False)
+            z.SetDoNotAllowPads(False)
+            z.SetDoNotAllowFootprints(False)
+            ol = z.Outline()
+            ol.NewOutline()
+            for x, y in ((box[0], box[1]), (box[2], box[1]), (box[2], box[3]), (box[0], box[3])):
+                ol.Append(int(x), int(y))
+            board.Add(z)
+        board.Remove(t)
+        n += 1
+    print("prep: reserved", n, "GND fan-out items")
 
 
 def cpl_links(board):
@@ -155,8 +226,7 @@ def prep():
     keepout_rect(board, pcbnew.B_Cu, 0.0, 0.0, cfg.W, RF_ZONE_Y)
     # no vias of other nets inside the RF line's ground gap
     keepout_rect(board, pcbnew.F_Cu, 0.0, Y_RF - 3.0, cfg.W, Y_RF + 3.0, tracks=False, vias=True)
-    # GND fan-out before autorouting, so every SMD ground pad is sure to get its via
-    print("prep: GND fan-out vias", rp.gnd_fanout(board))
+    reserve_fanout(board)
     board.Save(cfg.PCB)
     os.makedirs(OUT, exist_ok=True)
     dsn = os.path.join(OUT, "board.dsn")
@@ -170,7 +240,26 @@ def finish():
     nw, nv = rp.import_ses(board, os.path.join(OUT, "board.ses"))
     print(f"SES import: {nw} track segments, {nv} vias")
     gnd = board.FindNet("GND")
-    nf = rp.gnd_fanout(board)      # usually 0: done in prep
+    for z in [z for z in board.Zones() if z.GetZoneName() == "fanout"]:
+        board.Remove(z)
+    import json
+    nf = 0
+    for it in json.load(open(os.path.join(OUT, "fanout.json"))):
+        if it["via"]:
+            v = pcbnew.PCB_VIA(board)
+            v.SetPosition(pcbnew.VECTOR2I(*it["s"]))
+            v.SetWidth(it["w"]); v.SetDrill(it["drill"])
+            v.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu)
+            v.SetNet(gnd)
+            board.Add(v)
+            nf += 1
+        else:
+            t = pcbnew.PCB_TRACK(board)
+            t.SetStart(pcbnew.VECTOR2I(*it["s"])); t.SetEnd(pcbnew.VECTOR2I(*it["e"]))
+            t.SetWidth(it["w"]); t.SetLayer(pcbnew.F_Cu); t.SetNet(gnd)
+            board.Add(t)
+    rp.SKIP_FANOUT = set(RESERVE)
+    nf += rp.gnd_fanout(board)
     # GND fence along the RF line (both sides where there is room)
     obs = rp.obstacles_all(board)
     for ref in ("DC101", "DC102", "CT101"):
@@ -191,7 +280,7 @@ def finish():
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     ni, left = island_vias(board)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
-    ni += pad_vias(board, [("U401", "3"), ("C401", "2")])
+    # pad_vias() kept for boards where a fan-out spot could not be reserved
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     print(f"island vias: {ni}, islands still without a via: {left}")
     print(f"dropped: {drop_orphans(board)} dangling GND vias / via-less pour islands")
@@ -227,8 +316,8 @@ def pad_vias(board, pads):
                 vx = int(c.x + rp.mm(rr) * math.cos(math.radians(a)))
                 vy = int(c.y + rp.mm(rr) * math.sin(math.radians(a)))
                 v = pcbnew.VECTOR2I(vx, vy)
-                ring = [pcbnew.VECTOR2I(int(vx + rp.mm(0.33) * math.cos(k * math.pi / 4)),
-                                        int(vy + rp.mm(0.33) * math.sin(k * math.pi / 4))) for k in range(8)]
+                ring = [pcbnew.VECTOR2I(int(vx + rp.mm(0.36) * math.cos(k * math.pi / 4)),
+                                        int(vy + rp.mm(0.36) * math.sin(k * math.pi / 4))) for k in range(8)]
                 if not any(all(bp.Outline(i).PointInside(q) for q in ring) for i in range(bp.OutlineCount())):
                     continue
                 seg = pcbnew.SEG(c, v)
@@ -323,8 +412,8 @@ def island_vias(board):
                 y = bb.GetTop()
                 while y <= bb.GetBottom() and not done:
                     c = pcbnew.VECTOR2I(int(x), int(y))
-                    pts = [c] + [pcbnew.VECTOR2I(int(x + rp.mm(0.33) * math.cos(a * math.pi / 4)),
-                                                 int(y + rp.mm(0.33) * math.sin(a * math.pi / 4))) for a in range(8)]
+                    pts = [c] + [pcbnew.VECTOR2I(int(x + rp.mm(0.36) * math.cos(a * math.pi / 4)),
+                                                 int(y + rp.mm(0.36) * math.sin(a * math.pi / 4))) for a in range(8)]
                     if all(ol.PointInside(p) for p in pts) and any(all(b.PointInside(p) for p in pts) for b in bfill):
                         rp.add_via(board, pcbnew.ToMM(x) - rp.OX, pcbnew.ToMM(y) - rp.OY, gnd)
                         n += 1

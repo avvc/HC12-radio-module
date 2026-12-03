@@ -22,38 +22,23 @@ OUT = os.path.join(PRJ, "production")
 DOCS = os.path.join(PRJ, "docs")
 
 # board copper / not components / hand-soldered (through-hole, panel parts, the C3 module)
-SKIP_PREFIX = ("H", "DC", "CT", "A")
+SKIP_PREFIX = ("H", "DC", "CT", "A", "TP")
 HAND = {"J1", "J101", "J102", "J301", "J401", "J402", "J403", "J404", "RV301"}
 
-# (value, footprint) -> LCSC basic/extended part numbers (check stock in the JLCPCB BOM tool)
+# first word of the value + footprint -> LCSC number. Only common JLCPCB basic parts are filled in;
+# the rest is left empty on purpose: pick them in the JLCPCB BOM tool (check stock and package).
 LCSC = {
     ("100nF", "C_0603_1608Metric"): "C14663",
     ("1uF", "C_0603_1608Metric"): "C15849",
     ("10nF", "C_0603_1608Metric"): "C57112",
-    ("10uF", "C_0805_2012Metric"): "C15850",
-    ("22uF", "C_0805_2012Metric"): "C45783",
     ("10k", "R_0603_1608Metric"): "C25804",
     ("100k", "R_0603_1608Metric"): "C25803",
     ("1k", "R_0603_1608Metric"): "C21190",
-    ("1M", "R_0603_1608Metric"): "C22935",
     ("100", "R_0603_1608Metric"): "C22775",
     ("5.1k", "R_0603_1608Metric"): "C23186",
-    ("AD8307", "SOIC-8_3.9x4.9mm_P1.27mm"): "C652049",
-    ("MCP6002", "SOIC-8_3.9x4.9mm_P1.27mm"): "C7377",
-    ("LM339", "SOIC-14_3.9x8.7mm_P1.27mm"): "C7952",
-    ("ADS1115", "TSSOP-10_3x3mm_P0.5mm"): "C37593",
-    ("ADS1115", "MSOP-10_3x3mm_P0.5mm"): "C37593",
-    ("TCA9554", "TSSOP-16_4.4x5mm_P0.65mm"): "C206010",
-    ("AP2112K-3.3", "SOT-23-5"): "C51118",
-    ("LMR16006", "SOT-23-6"): "C2867291",
     ("AO3400A", "SOT-23"): "C20917",
-    ("1N4148", "D_SOD-323"): "C2128",
-    ("BAT54C", "SOT-23"): "C181054",
+    ("AP2112K-3.3", "SOT-23-5"): "C51118",
     ("B5819W", "D_SOD-123"): "C8598",
-    ("SS36", "D_SMA"): "C2858",
-    ("SMAJ28A", "D_SMA"): "C113950",
-    ("SMAJ30A", "D_SMA"): "C113951",
-    ("SMS7630", "SOD-323"): "C2843972",
 }
 
 
@@ -92,9 +77,9 @@ def bom_cpl():
         w = csv.writer(fh)
         w.writerow(["Comment", "Designator", "Footprint", "LCSC"])
         for (val, fp), refs in sorted(groups.items()):
-            code = LCSC.get((val, fp), "")
+            code = LCSC.get((val.split(" ")[0], fp), "") if "1%" not in val else ""
             if not code:
-                missing.append((val, fp))
+                missing.append(val)
             w.writerow([val, ",".join(sorted(refs, key=lambda r: (r.rstrip("0123456789"), int(r[len(r.rstrip("0123456789")):] or 0)))), fp, code])
     pos = os.path.join(PRJ, "out", "pos.csv")
     run("kicad-cli", "pcb", "export", "pos", "--format", "csv", "--units", "mm", "--side", "front",
