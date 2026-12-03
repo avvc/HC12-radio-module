@@ -1,0 +1,3 @@
+(sym_lib_table
+  (lib (name "pwrswr")(type "KiCad")(uri "${KIPRJMOD}/lib/pwrswr.kicad_sym")(options "")(descr "PWR/SWR meter parts"))
+)

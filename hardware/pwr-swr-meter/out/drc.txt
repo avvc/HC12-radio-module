@@ -1,0 +1,1157 @@
+** Drc report for /home/user/HC12-radio-module/hardware/pwr-swr-meter/pwr-swr-meter.kicad_pcb **
+** Created on 2026-12-03 12:05:04 **
+
+** Found 340 DRC violations **
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(64.5000 mm, 67.2000 mm): Reference 'CT101'
+    @(65.0000 mm, 67.0700 mm): Reference 'L102'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(64.5000 mm, 67.2000 mm): Reference 'CT101'
+    @(65.8372 mm, 67.0100 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(75.3200 mm, 76.2500 mm): Reference 'C202'
+    @(75.2725 mm, 76.7373 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(64.8372 mm, 69.0100 mm): Line on F.Silkscreen
+    @(66.5000 mm, 69.0700 mm): Reference 'C103'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(61.8200 mm, 71.7500 mm): Reference 'R105'
+    @(64.0000 mm, 73.3200 mm): Reference 'R103'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(66.3594 mm, 71.0100 mm): Line on F.Silkscreen
+    @(66.2500 mm, 71.0700 mm): Reference 'C101'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(67.7500 mm, 73.1500 mm): Reference 'D102'
+    @(66.1094 mm, 73.0100 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(76.8200 mm, 72.0000 mm): Reference 'R202'
+    @(78.2500 mm, 69.8200 mm): Reference 'R203'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(64.3200 mm, 83.2500 mm): Reference 'C102'
+    @(64.0225 mm, 83.2373 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(64.3200 mm, 83.2500 mm): Reference 'C102'
+    @(63.9000 mm, 79.7500 mm): Reference 'D101'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(68.2500 mm, 82.3020 mm): Reference 'TP101'
+    @(68.2500 mm, 81.0000 mm): Circle on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(65.2500 mm, 75.5700 mm): Reference 'R106'
+    @(63.7627 mm, 75.2725 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(66.6000 mm, 81.3600 mm): Line on F.Silkscreen
+    @(66.8200 mm, 77.7500 mm): Reference 'C104'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(66.6000 mm, 81.3600 mm): Line on F.Silkscreen
+    @(68.2500 mm, 79.5520 mm): Reference 'TP102'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(65.2500 mm, 75.5700 mm): Reference 'R106'
+    @(66.1400 mm, 74.1500 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(65.2500 mm, 75.5700 mm): Reference 'R106'
+    @(66.1400 mm, 75.8500 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(65.2500 mm, 75.5700 mm): Reference 'R106'
+    @(66.8200 mm, 77.7500 mm): Reference 'C104'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(88.3594 mm, 84.5100 mm): Line on F.Silkscreen
+    @(88.2500 mm, 84.8200 mm): Reference 'R310'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(102.5000 mm, 77.8020 mm): Reference 'TP202'
+    @(105.5000 mm, 77.5700 mm): Reference 'C208'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(96.2500 mm, 86.0520 mm): Reference 'TP302'
+    @(97.8594 mm, 85.5100 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(96.2500 mm, 86.0520 mm): Reference 'TP302'
+    @(99.7500 mm, 85.5700 mm): Reference 'R301'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(101.5000 mm, 83.5700 mm): Reference 'C211'
+    @(98.0000 mm, 83.5700 mm): Reference 'C210'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(101.3594 mm, 85.5100 mm): Line on F.Silkscreen
+    @(103.2500 mm, 85.8200 mm): Reference 'R312'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(101.5000 mm, 92.6000 mm): Reference 'D302'
+    @(98.3750 mm, 92.6250 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(101.5000 mm, 92.6000 mm): Reference 'D302'
+    @(101.6250 mm, 92.6250 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(101.5000 mm, 92.6000 mm): Reference 'D302'
+    @(103.3200 mm, 94.0000 mm): Reference 'R401'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(92.4350 mm, 91.0000 mm): Line on F.Silkscreen
+    @(92.5700 mm, 90.7500 mm): Reference 'R302'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(84.5000 mm, 98.8200 mm): Reference 'C301'
+    @(83.0700 mm, 97.5000 mm): Reference 'R306'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(82.1000 mm, 104.0000 mm): Reference 'Q302'
+    @(-1.1625 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(80.2725 mm, 100.2373 mm): Line on F.Silkscreen
+    @(80.3200 mm, 100.2500 mm): Reference 'C3'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(83.0700 mm, 97.5000 mm): Reference 'R306'
+    @(81.5000 mm, 95.5700 mm): Reference 'R308'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(81.5000 mm, 95.5700 mm): Reference 'R308'
+    @(80.7500 mm, 95.6100 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(81.5000 mm, 95.5700 mm): Reference 'R308'
+    @(79.7500 mm, 93.2500 mm): Reference 'D301'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(81.5000 mm, 95.5700 mm): Reference 'R308'
+    @(80.7500 mm, 95.6100 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(81.5000 mm, 95.5700 mm): Reference 'R308'
+    @(82.7500 mm, 95.6100 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(82.7500 mm, 95.6100 mm): Line on F.Silkscreen
+    @(82.7200 mm, 91.0000 mm): Reference 'U301'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(87.1094 mm, 96.5100 mm): Line on F.Silkscreen
+    @(87.5000 mm, 96.8200 mm): Reference 'R305'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(87.2500 mm, 94.5700 mm): Reference 'C302'
+    @(90.2500 mm, 94.5520 mm): Reference 'TP301'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(91.0127 mm, 100.0225 mm): Line on F.Silkscreen
+    @(90.0000 mm, 100.1000 mm): Reference 'J301'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(101.5127 mm, 102.5225 mm): Line on F.Silkscreen
+    @(101.2500 mm, 102.5700 mm): Reference 'R316'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(81.2500 mm, 88.3200 mm): Reference 'C304'
+    @(81.0127 mm, 88.2725 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(78.7500 mm, 92.3200 mm): Reference 'C12'
+    @(79.7500 mm, 93.2500 mm): Reference 'D301'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(81.2500 mm, 86.3200 mm): Reference 'R309'
+    @(80.7387 mm, 86.2350 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(92.7500 mm, 106.1000 mm): Reference 'Q303'
+    @(86.9400 mm, 105.9100 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(86.9400 mm, 105.9100 mm): Line on F.Silkscreen
+    @(87.0000 mm, 106.0000 mm): Reference 'D305'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(93.0600 mm, 105.9100 mm): Line on F.Silkscreen
+    @(92.7500 mm, 106.1000 mm): Reference 'Q303'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(86.9400 mm, 101.1900 mm): Line on F.Silkscreen
+    @(87.0000 mm, 106.0000 mm): Reference 'D305'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(120.0000 mm, 76.3200 mm): Reference 'R208'
+    @(118.8594 mm, 76.2600 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(120.0000 mm, 76.3200 mm): Reference 'R208'
+    @(121.3200 mm, 76.2500 mm): Reference 'R209'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(119.0000 mm, 74.3200 mm): Reference 'C205'
+    @(120.8200 mm, 72.0000 mm): Reference 'R207'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(119.0000 mm, 74.3200 mm): Reference 'C205'
+    @(121.3200 mm, 76.2500 mm): Reference 'R209'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(110.2500 mm, 71.8200 mm): Reference 'C206'
+    @(111.8200 mm, 72.2500 mm): Reference 'R210'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(113.5000 mm, 73.6000 mm): Reference 'U202'
+    @(111.8200 mm, 72.2500 mm): Reference 'R210'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(97.5000 mm, 73.6000 mm): Reference 'U203'
+    @(98.8594 mm, 73.7600 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(124.2000 mm, 99.6200 mm): Line on F.Silkscreen
+    @(123.0000 mm, 85.3200 mm): Reference 'R405'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(117.7500 mm, 97.8200 mm): Reference 'R407'
+    @(115.8200 mm, 96.2500 mm): Reference 'C403'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(101.5000 mm, 96.5600 mm): Line on F.Silkscreen
+    @(100.2500 mm, 96.5700 mm): Reference 'R402'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(101.5000 mm, 96.5600 mm): Line on F.Silkscreen
+    @(100.2500 mm, 96.5700 mm): Reference 'R402'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(110.0000 mm, 93.5700 mm): Reference 'R403'
+    @(110.0000 mm, 93.7350 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(110.0000 mm, 95.5700 mm): Reference 'R404'
+    @(109.7627 mm, 95.5225 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(110.0000 mm, 93.5700 mm): Reference 'R403'
+    @(110.0000 mm, 93.7350 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(103.2500 mm, 85.8200 mm): Reference 'R312'
+    @(99.7500 mm, 85.5700 mm): Reference 'R301'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(99.7500 mm, 85.5700 mm): Reference 'R301'
+    @(97.8594 mm, 85.5100 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(98.0000 mm, 83.5700 mm): Reference 'C210'
+    @(99.0127 mm, 83.0225 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(94.0127 mm, 84.2725 mm): Line on F.Silkscreen
+    @(93.2500 mm, 84.3200 mm): Reference 'R303'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(93.0000 mm, 81.5000 mm): Circle on F.Silkscreen
+    @(94.2500 mm, 82.3200 mm): Reference 'R211'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(91.2500 mm, 98.0700 mm): Reference 'R315'
+    @(91.0700 mm, 96.5000 mm): Reference 'C303'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(95.0000 mm, 92.3200 mm): Reference 'R313'
+    @(94.5700 mm, 91.0000 mm): Reference 'R304'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(92.5700 mm, 90.7500 mm): Reference 'R302'
+    @(92.4350 mm, 91.0000 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(94.7627 mm, 94.2725 mm): Line on F.Silkscreen
+    @(96.0000 mm, 94.1000 mm): Reference 'D304'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(90.2500 mm, 94.5520 mm): Reference 'TP301'
+    @(91.0700 mm, 96.5000 mm): Reference 'C303'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(91.0700 mm, 96.5000 mm): Reference 'C303'
+    @(90.2500 mm, 96.0000 mm): Circle on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(94.5225 mm, 90.9873 mm): Line on F.Silkscreen
+    @(94.5700 mm, 91.0000 mm): Reference 'R304'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(73.3372 mm, 96.2600 mm): Line on F.Silkscreen
+    @(73.5000 mm, 96.3200 mm): Reference 'R1'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(69.3200 mm, 102.0000 mm): Reference 'C10'
+    @(68.0000 mm, 102.8200 mm): Reference 'C2'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(65.0000 mm, 102.3020 mm): Reference 'TP1'
+    @(64.5000 mm, 103.1000 mm): Reference 'L1'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(62.0000 mm, 102.0700 mm): Reference 'R5'
+    @(62.1150 mm, 102.1100 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(64.5000 mm, 103.1000 mm): Reference 'L1'
+    @(65.0000 mm, 103.7500 mm): Circle on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(69.3200 mm, 102.0000 mm): Reference 'C10'
+    @(69.4100 mm, 101.4613 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(76.5000 mm, 103.1100 mm): Line on F.Silkscreen
+    @(77.2500 mm, 103.2500 mm): Reference 'D2'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(65.0000 mm, 102.3020 mm): Reference 'TP1'
+    @(66.8850 mm, 102.1100 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(66.8850 mm, 102.1100 mm): Line on F.Silkscreen
+    @(66.6500 mm, 100.7500 mm): Reference 'C1'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(76.3450 mm, 88.4700 mm): Line on F.Silkscreen
+    @(76.5700 mm, 91.0000 mm): Reference 'R307'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(76.3450 mm, 88.4700 mm): Line on F.Silkscreen
+    @(76.3200 mm, 87.5000 mm): Reference 'C13'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(76.3200 mm, 87.5000 mm): Reference 'C13'
+    @(66.5750 mm, 88.4700 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(76.3200 mm, 87.5000 mm): Reference 'C13'
+    @(76.2600 mm, 86.6628 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(66.8200 mm, 77.7500 mm): Reference 'C104'
+    @(68.2500 mm, 79.5520 mm): Reference 'TP102'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(66.8200 mm, 77.7500 mm): Reference 'C104'
+    @(66.1400 mm, 75.8500 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(79.2500 mm, 107.9300 mm): Reference 'F2'
+    @(73.7400 mm, 107.4000 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(79.0000 mm, 110.5000 mm): Reference 'J2'
+    @(78.6479 mm, 110.6600 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(89.5000 mm, 118.3600 mm): Line on F.Silkscreen
+    @(89.6700 mm, 116.8000 mm): Reference 'J404'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(54.7500 mm, 107.6100 mm): Line on F.Silkscreen
+    @(54.5700 mm, 104.5000 mm): Reference 'C6'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(62.0000 mm, 102.0700 mm): Reference 'R5'
+    @(62.1150 mm, 102.1100 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(57.3200 mm, 103.7500 mm): Reference 'C5'
+    @(56.9850 mm, 104.7613 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(74.0000 mm, 99.6000 mm): Reference 'U2'
+    @(75.5000 mm, 100.7500 mm): Reference 'D3'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(78.3200 mm, 100.0000 mm): Reference 'R2'
+    @(78.5000 mm, 103.1100 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(77.2500 mm, 103.2500 mm): Reference 'D2'
+    @(76.5000 mm, 103.1100 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(101.5000 mm, 92.6000 mm): Reference 'D302'
+    @(-1.1625 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(92.7500 mm, 106.1000 mm): Reference 'Q303'
+    @(94.6700 mm, 108.2300 mm): Reference 'J403'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(96.0000 mm, 94.1000 mm): Reference 'D304'
+    @(-1.1625 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(92.7500 mm, 106.1000 mm): Reference 'Q303'
+    @(-1.1625 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(108.4900 mm, 110.8300 mm): Line on F.Silkscreen
+    @(108.7500 mm, 105.0000 mm): Reference 'D303'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(95.6700 mm, 105.6300 mm): Line on F.Silkscreen
+    @(108.7500 mm, 105.0000 mm): Reference 'D303'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(106.5000 mm, 100.6000 mm): Reference 'Q301'
+    @(-1.1625 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(117.7500 mm, 103.8200 mm): Reference 'C405'
+    @(115.8200 mm, 102.5000 mm): Reference 'C404'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(117.7500 mm, 103.8200 mm): Reference 'C405'
+    @(119.3200 mm, 105.7500 mm): Reference 'R409'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(117.7500 mm, 103.8200 mm): Reference 'C405'
+    @(118.0700 mm, 102.2500 mm): Reference 'R408'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(118.0700 mm, 102.2500 mm): Reference 'R408'
+    @(117.7600 mm, 102.6406 mm): Line on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(102.5000 mm, 77.8020 mm): Reference 'TP202'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(64.5000 mm, 67.2000 mm): Reference 'CT101'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(101.5000 mm, 92.6000 mm): Reference 'D302'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(103.3200 mm, 94.0000 mm): Reference 'R401'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(120.0000 mm, 76.3200 mm): Reference 'R208'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(65.0000 mm, 67.0700 mm): Reference 'L102'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(119.0000 mm, 74.3200 mm): Reference 'C205'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(100.2500 mm, 96.5700 mm): Reference 'R402'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(81.5000 mm, 73.6000 mm): Reference 'U201'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(66.8200 mm, 77.7500 mm): Reference 'C104'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(87.5000 mm, 77.8200 mm): Reference 'C204'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(83.0700 mm, 97.5000 mm): Reference 'R306'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(101.5000 mm, 83.5700 mm): Reference 'C211'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(69.3200 mm, 102.0000 mm): Reference 'C10'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(64.0000 mm, 73.3200 mm): Reference 'R103'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(96.2500 mm, 86.0520 mm): Reference 'TP302'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(94.6700 mm, 108.2300 mm): Reference 'J403'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(81.5000 mm, 95.5700 mm): Reference 'R308'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(82.7200 mm, 91.0000 mm): Reference 'U301'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(113.5000 mm, 73.6000 mm): Reference 'U202'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(85.0700 mm, 76.2500 mm): Reference 'C203'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(70.3200 mm, 116.2500 mm): Reference 'C9'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(88.2500 mm, 84.8200 mm): Reference 'R310'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(65.0000 mm, 102.3020 mm): Reference 'TP1'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(117.7500 mm, 97.8200 mm): Reference 'R407'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(121.3200 mm, 76.2500 mm): Reference 'R209'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(77.2500 mm, 103.2500 mm): Reference 'D2'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(75.3200 mm, 76.2500 mm): Reference 'C202'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(78.3200 mm, 100.0000 mm): Reference 'R2'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(66.5000 mm, 69.0700 mm): Reference 'C103'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(84.5000 mm, 98.8200 mm): Reference 'C301'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(110.0000 mm, 95.5700 mm): Reference 'R404'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(96.0000 mm, 94.1000 mm): Reference 'D304'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(103.2500 mm, 85.8200 mm): Reference 'R312'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(58.0000 mm, 97.6000 mm): Reference 'U1'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(68.2500 mm, 79.5520 mm): Reference 'TP102'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(99.7500 mm, 85.5700 mm): Reference 'R301'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(79.5000 mm, 71.8200 mm): Reference 'C201'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(93.2500 mm, 84.3200 mm): Reference 'R303'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(102.5700 mm, 90.0000 mm): Reference 'C401'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(81.2500 mm, 88.3200 mm): Reference 'C304'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(80.3200 mm, 100.2500 mm): Reference 'C3'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(118.0700 mm, 102.2500 mm): Reference 'R408'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(84.0700 mm, 112.5000 mm): Reference 'R4'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(91.2500 mm, 98.0700 mm): Reference 'R315'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(67.7500 mm, 73.1500 mm): Reference 'D102'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(95.0000 mm, 92.3200 mm): Reference 'R313'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(87.5000 mm, 96.8200 mm): Reference 'R305'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(108.7500 mm, 105.0000 mm): Reference 'D303'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(78.7500 mm, 92.3200 mm): Reference 'C12'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(54.5700 mm, 104.5000 mm): Reference 'C6'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(101.2500 mm, 102.5700 mm): Reference 'R316'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(62.0000 mm, 102.0700 mm): Reference 'R5'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(89.6700 mm, 116.8000 mm): Reference 'J404'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(75.5000 mm, 100.7500 mm): Reference 'D3'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(68.0000 mm, 102.8200 mm): Reference 'C2'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(92.5700 mm, 90.7500 mm): Reference 'R302'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(117.7500 mm, 103.8200 mm): Reference 'C405'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(90.2500 mm, 94.5520 mm): Reference 'TP301'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(98.0000 mm, 83.5700 mm): Reference 'C210'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(66.2500 mm, 71.0700 mm): Reference 'C101'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(119.3200 mm, 105.7500 mm): Reference 'R409'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(79.7500 mm, 93.2500 mm): Reference 'D301'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(65.2500 mm, 75.5700 mm): Reference 'R106'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(70.5700 mm, 112.5000 mm): Reference 'C7'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(64.5000 mm, 103.1000 mm): Reference 'L1'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(73.5000 mm, 96.3200 mm): Reference 'R1'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(91.0700 mm, 96.5000 mm): Reference 'C303'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(142.7500 mm, 84.0000 mm): Reference 'D401'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(64.3200 mm, 83.2500 mm): Reference 'C102'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(111.8200 mm, 72.2500 mm): Reference 'R210'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(87.0000 mm, 106.0000 mm): Reference 'D305'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(87.2500 mm, 94.5700 mm): Reference 'C302'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(97.5000 mm, 73.6000 mm): Reference 'U203'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(90.0000 mm, 100.1000 mm): Reference 'J301'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(76.8200 mm, 72.0000 mm): Reference 'R202'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(110.0000 mm, 87.5500 mm): Reference 'U402'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(81.2500 mm, 86.3200 mm): Reference 'R309'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(94.2500 mm, 82.3200 mm): Reference 'R211'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(66.6500 mm, 100.7500 mm): Reference 'C1'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(94.5700 mm, 91.0000 mm): Reference 'R304'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(124.2000 mm, 99.6200 mm): Line on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(76.3200 mm, 87.5000 mm): Reference 'C13'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(57.3200 mm, 103.7500 mm): Reference 'C5'
+[lib_footprint_issues]: The current configuration does not include the library 'TestPoint'.
+    Local override; Severity: warning
+    @(102.5000 mm, 79.2500 mm): Footprint TP202
+[lib_footprint_issues]: The current configuration does not include the library 'TestPoint'.
+    Local override; Severity: warning
+    @(76.5000 mm, 96.7500 mm): Footprint TP3
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(81.0000 mm, 85.5000 mm): Footprint C11
+[lib_footprint_issues]: The current configuration does not include the library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(101.5000 mm, 95.0000 mm): Footprint D302
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(104.7500 mm, 94.0000 mm): Footprint R401
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(123.0000 mm, 86.7500 mm): Footprint R405
+[lib_footprint_issues]: The current configuration does not include the library 'Diode_SMD'.
+    Local override; Severity: warning
+    @(53.7500 mm, 105.2500 mm): Footprint D5
+[lib_footprint_issues]: The current configuration does not include the library 'MountingHole'.
+    Local override; Severity: warning
+    @(59.5000 mm, 54.0000 mm): Footprint H1
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(120.0000 mm, 77.7500 mm): Footprint R208
+[lib_footprint_issues]: The current configuration does not include the library 'Inductor_SMD'.
+    Local override; Severity: warning
+    @(65.0000 mm, 68.5000 mm): Footprint L102
+[lib_footprint_issues]: The current configuration does not include the library 'Inductor_SMD'.
+    Local override; Severity: warning
+    @(73.5000 mm, 95.7500 mm): Footprint FB2
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(119.0000 mm, 75.7500 mm): Footprint C205
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(100.2500 mm, 98.0000 mm): Footprint R402
+[lib_footprint_issues]: The current configuration does not include the library 'Diode_SMD'.
+    Local override; Severity: warning
+    @(53.5000 mm, 98.7500 mm): Footprint D4
+[lib_footprint_issues]: The current configuration does not include the library 'Package_SO'.
+    Local override; Severity: warning
+    @(81.5000 mm, 77.0000 mm): Footprint U201
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(68.2500 mm, 77.7500 mm): Footprint C104
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(87.5000 mm, 79.2500 mm): Footprint C204
+[lib_footprint_issues]: The current configuration does not include the library 'Fuse'.
+    Local override; Severity: warning
+    @(69.7500 mm, 110.5000 mm): Footprint F1
+[lib_footprint_issues]: The current configuration does not include the library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(92.7500 mm, 108.5000 mm): Footprint Q303
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(84.5000 mm, 97.5000 mm): Footprint R306
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(101.5000 mm, 85.0000 mm): Footprint C211
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(70.7500 mm, 102.0000 mm): Footprint C10
+[lib_footprint_issues]: The current configuration does not include the library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(84.5000 mm, 104.0000 mm): Footprint Q302
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(63.5000 mm, 83.0000 mm): Footprint R104
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(64.0000 mm, 74.7500 mm): Footprint R103
+[lib_footprint_issues]: The current configuration does not include the library 'TestPoint'.
+    Local override; Severity: warning
+    @(96.2500 mm, 87.5000 mm): Footprint TP302
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(71.0000 mm, 72.0000 mm): Footprint R201
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(110.2500 mm, 73.2500 mm): Footprint C206
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(88.5000 mm, 84.0000 mm): Footprint C14
+[lib_footprint_issues]: The current configuration does not include the library 'Connector_PinHeader_2.54mm'.
+    Local override; Severity: warning
+    @(97.0000 mm, 109.5000 mm): Footprint J403
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(81.5000 mm, 97.0000 mm): Footprint R308
+[lib_footprint_issues]: The current configuration does not include the library 'Package_SO'.
+    Local override; Severity: warning
+    @(88.0000 mm, 91.0000 mm): Footprint U301
+[lib_footprint_issues]: The current configuration does not include the library 'Package_SO'.
+    Local override; Severity: warning
+    @(100.0000 mm, 91.0000 mm): Footprint U401
+[lib_footprint_issues]: The current configuration does not include the library 'Package_SO'.
+    Local override; Severity: warning
+    @(113.5000 mm, 77.0000 mm): Footprint U202
+[lib_footprint_issues]: The current configuration does not include the library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(106.5000 mm, 103.0000 mm): Footprint Q301
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(123.0000 mm, 72.0000 mm): Footprint R206
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(86.5000 mm, 76.2500 mm): Footprint C203
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(72.0000 mm, 116.2500 mm): Footprint C9
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(88.2500 mm, 86.2500 mm): Footprint R310
+[lib_footprint_issues]: The current configuration does not include the library 'Connector_PinHeader_2.54mm'.
+    Local override; Severity: warning
+    @(112.0000 mm, 109.5000 mm): Footprint J402
+[lib_footprint_issues]: The current configuration does not include the library 'Diode_SMD'.
+    Local override; Severity: warning
+    @(70.7500 mm, 106.7500 mm): Footprint D1
+[lib_footprint_issues]: The current configuration does not include the library 'Potentiometer_THT'.
+    Local override; Severity: warning
+    @(74.0000 mm, 91.0000 mm): Footprint RV301
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(63.2500 mm, 71.7500 mm): Footprint R105
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(105.0000 mm, 72.0000 mm): Footprint R102
+[lib_footprint_issues]: The current configuration does not include the library 'TestPoint'.
+    Local override; Severity: warning
+    @(65.0000 mm, 103.7500 mm): Footprint TP1
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(69.7500 mm, 114.7500 mm): Footprint C8
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(117.7500 mm, 99.2500 mm): Footprint R407
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(99.0000 mm, 73.2500 mm): Footprint C209
+[lib_footprint_issues]: The current configuration does not include the library 'Inductor_SMD'.
+    Local override; Severity: warning
+    @(75.7500 mm, 86.5000 mm): Footprint FB1
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(122.7500 mm, 76.2500 mm): Footprint R209
+[lib_footprint_issues]: The current configuration does not include the library 'Diode_SMD'.
+    Local override; Severity: warning
+    @(77.2500 mm, 105.7500 mm): Footprint D2
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(117.2500 mm, 96.2500 mm): Footprint C403
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(76.7500 mm, 76.2500 mm): Footprint C202
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(79.7500 mm, 100.0000 mm): Footprint R2
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(66.5000 mm, 70.5000 mm): Footprint C103
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(84.5000 mm, 100.2500 mm): Footprint C301
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(110.0000 mm, 97.0000 mm): Footprint R404
+[lib_footprint_issues]: The current configuration does not include the library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(96.0000 mm, 96.5000 mm): Footprint D304
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(103.2500 mm, 87.2500 mm): Footprint R312
+[lib_footprint_issues]: The current configuration does not include the library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(58.0000 mm, 100.0000 mm): Footprint U1
+[lib_footprint_issues]: The current configuration does not include the library 'TestPoint'.
+    Local override; Severity: warning
+    @(68.2500 mm, 81.0000 mm): Footprint TP102
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(99.7500 mm, 87.0000 mm): Footprint R301
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(104.0000 mm, 98.5000 mm): Footprint R314
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(79.5000 mm, 73.2500 mm): Footprint C201
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(93.2500 mm, 85.7500 mm): Footprint R303
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(104.0000 mm, 90.0000 mm): Footprint C401
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(81.2500 mm, 89.7500 mm): Footprint C304
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(81.7500 mm, 100.2500 mm): Footprint C3
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(119.5000 mm, 102.2500 mm): Footprint R408
+[lib_footprint_issues]: The current configuration does not include the library 'TestPoint'.
+    Local override; Severity: warning
+    @(93.0000 mm, 81.5000 mm): Footprint TP201
+[lib_footprint_issues]: The current configuration does not include the library 'Diode_SMD'.
+    Local override; Severity: warning
+    @(88.5000 mm, 116.0000 mm): Footprint D402
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(85.5000 mm, 112.5000 mm): Footprint R4
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(112.0000 mm, 87.0000 mm): Footprint C402
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(91.2500 mm, 99.5000 mm): Footprint R315
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(122.5000 mm, 113.7500 mm): Footprint R406
+[lib_footprint_issues]: The current configuration does not include the library 'Diode_SMD'.
+    Local override; Severity: warning
+    @(67.7500 mm, 75.0000 mm): Footprint D102
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(95.0000 mm, 93.7500 mm): Footprint R313
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(87.5000 mm, 98.2500 mm): Footprint R305
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(84.5000 mm, 73.2500 mm): Footprint R205
+[lib_footprint_issues]: The current configuration does not include the library 'MountingHole'.
+    Local override; Severity: warning
+    @(54.5000 mm, 89.0000 mm): Footprint H3
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(119.0000 mm, 72.0000 mm): Footprint R207
+[lib_footprint_issues]: The current configuration does not include the library 'Fuse'.
+    Local override; Severity: warning
+    @(79.2500 mm, 109.7500 mm): Footprint F2
+[lib_footprint_issues]: The current configuration does not include the library 'Diode_SMD'.
+    Local override; Severity: warning
+    @(110.7500 mm, 105.0000 mm): Footprint D303
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(78.7500 mm, 93.7500 mm): Footprint C12
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(56.2500 mm, 104.5000 mm): Footprint C6
+[lib_footprint_issues]: The current configuration does not include the library 'MountingHole'.
+    Local override; Severity: warning
+    @(136.0000 mm, 113.0000 mm): Footprint H4
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(101.2500 mm, 104.0000 mm): Footprint R316
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(62.0000 mm, 103.5000 mm): Footprint R5
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(78.0000 mm, 91.0000 mm): Footprint R307
+[lib_footprint_issues]: The current configuration does not include the library 'Connector_PinHeader_2.54mm'.
+    Local override; Severity: warning
+    @(92.0000 mm, 116.8000 mm): Footprint J404
+[lib_footprint_issues]: The current configuration does not include the library 'Connector_USB'.
+    Local override; Severity: warning
+    @(79.0000 mm, 115.6000 mm): Footprint J2
+[lib_footprint_issues]: The current configuration does not include the library 'Diode_SMD'.
+    Local override; Severity: warning
+    @(77.5000 mm, 100.7500 mm): Footprint D3
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(68.0000 mm, 104.2500 mm): Footprint C2
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(94.0000 mm, 90.7500 mm): Footprint R302
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(74.7500 mm, 76.5000 mm): Footprint R204
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(117.7500 mm, 105.2500 mm): Footprint C405
+[lib_footprint_issues]: The current configuration does not include the library 'TestPoint'.
+    Local override; Severity: warning
+    @(90.2500 mm, 96.0000 mm): Footprint TP301
+[lib_footprint_issues]: The current configuration does not include the library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(74.0000 mm, 102.0000 mm): Footprint U2
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(59.7500 mm, 97.2500 mm): Footprint C4
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(98.0000 mm, 85.0000 mm): Footprint C210
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(66.2500 mm, 72.5000 mm): Footprint C101
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(99.2500 mm, 82.5000 mm): Footprint R212
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(117.2500 mm, 102.5000 mm): Footprint C404
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(105.5000 mm, 79.0000 mm): Footprint C208
+[lib_footprint_issues]: The current configuration does not include the library 'Diode_SMD'.
+    Local override; Severity: warning
+    @(65.7500 mm, 79.7500 mm): Footprint D101
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(120.7500 mm, 105.7500 mm): Footprint R409
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(116.0000 mm, 73.2500 mm): Footprint C207
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(110.0000 mm, 95.0000 mm): Footprint R403
+[lib_footprint_issues]: The current configuration does not include the library 'Diode_SMD'.
+    Local override; Severity: warning
+    @(81.7500 mm, 93.2500 mm): Footprint D301
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(65.2500 mm, 77.0000 mm): Footprint R106
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(72.2500 mm, 112.5000 mm): Footprint C7
+[lib_footprint_issues]: The current configuration does not include the library 'Inductor_SMD'.
+    Local override; Severity: warning
+    @(66.0000 mm, 66.5000 mm): Footprint L101
+[lib_footprint_issues]: The current configuration does not include the library 'Inductor_SMD'.
+    Local override; Severity: warning
+    @(64.5000 mm, 100.0000 mm): Footprint L1
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(63.5000 mm, 96.2500 mm): Footprint R6
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(73.5000 mm, 97.7500 mm): Footprint R1
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(75.0000 mm, 109.7500 mm): Footprint R3
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(92.5000 mm, 96.5000 mm): Footprint C303
+[lib_footprint_issues]: The current configuration does not include the library 'Connector_PinHeader_2.54mm'.
+    Local override; Severity: warning
+    @(105.0000 mm, 116.8000 mm): Footprint J401
+[lib_footprint_issues]: The current configuration does not include the library 'MountingHole'.
+    Local override; Severity: warning
+    @(136.5000 mm, 54.0000 mm): Footprint H2
+[lib_footprint_issues]: The current configuration does not include the library 'Diode_SMD'.
+    Local override; Severity: warning
+    @(142.7500 mm, 86.0000 mm): Footprint D401
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(65.7500 mm, 83.2500 mm): Footprint C102
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(84.5000 mm, 85.5000 mm): Footprint R311
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(113.2500 mm, 72.2500 mm): Footprint R210
+[lib_footprint_issues]: The current configuration does not include the library 'Diode_SMD'.
+    Local override; Severity: warning
+    @(87.0000 mm, 108.5000 mm): Footprint D305
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(87.2500 mm, 96.0000 mm): Footprint C302
+[lib_footprint_issues]: The current configuration does not include the library 'Connector_BarrelJack'.
+    Local override; Severity: warning
+    @(62.0000 mm, 108.0000 mm): Footprint J1
+[lib_footprint_issues]: The current configuration does not include the library 'Package_SO'.
+    Local override; Severity: warning
+    @(97.5000 mm, 77.0000 mm): Footprint U203
+[lib_footprint_issues]: The current configuration does not include the library 'Connector_JST'.
+    Local override; Severity: warning
+    @(89.0000 mm, 103.0000 mm): Footprint J301
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(75.0000 mm, 72.0000 mm): Footprint R202
+[lib_footprint_issues]: The current configuration does not include the library 'Package_SO'.
+    Local override; Severity: warning
+    @(110.0000 mm, 91.0000 mm): Footprint U402
+[lib_footprint_issues]: The current configuration does not include the library 'TestPoint'.
+    Local override; Severity: warning
+    @(69.7500 mm, 97.0000 mm): Footprint TP2
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(101.7500 mm, 102.0000 mm): Footprint R317
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(81.2500 mm, 87.7500 mm): Footprint R309
+[lib_footprint_issues]: The current configuration does not include the library 'TestPoint'.
+    Local override; Severity: warning
+    @(68.2500 mm, 83.7500 mm): Footprint TP101
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(94.2500 mm, 83.7500 mm): Footprint R211
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(68.5000 mm, 100.7500 mm): Footprint C1
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(89.0000 mm, 72.0000 mm): Footprint R101
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(96.0000 mm, 91.0000 mm): Footprint R304
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(78.2500 mm, 71.2500 mm): Footprint R203
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(78.0000 mm, 87.5000 mm): Footprint C13
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(59.0000 mm, 103.7500 mm): Footprint C5
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(50.0000 mm, 55.0000 mm): Line on Edge.Cuts
+    @(53.0000 mm, 54.6000 mm): Reference 'J101'
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(55.0000 mm, 50.0000 mm): Line on Edge.Cuts
+    @(59.5000 mm, 49.8000 mm): Reference 'H1'
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(55.0000 mm, 50.0000 mm): Line on Edge.Cuts
+    @(136.5000 mm, 49.8000 mm): Reference 'H2'
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(141.0000 mm, 119.0000 mm): Line on Edge.Cuts
+    @(56.8900 mm, 120.1100 mm): Line on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(141.0000 mm, 119.0000 mm): Line on Edge.Cuts
+    @(67.1100 mm, 117.0500 mm): Line on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(146.0000 mm, 55.0000 mm): Line on Edge.Cuts
+    @(124.2000 mm, 81.6200 mm): Line on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(146.0000 mm, 55.0000 mm): Line on Edge.Cuts
+    @(146.7000 mm, 99.6200 mm): Line on F.Silkscreen
+
+** Found 3 unconnected pads **
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(97.8500 mm, 91.0000 mm): Pad 3 [GND] of U401 on F.Cu
+    @(55.3000 mm, 50.3000 mm): Zone [GND] on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(55.3000 mm, 50.3000 mm): Zone [GND] on F.Cu
+    @(104.0000 mm, 89.2250 mm): Pad 2 [GND] of C401 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(55.3000 mm, 50.3000 mm): Zone [GND] on F.Cu
+    @(55.3000 mm, 50.3000 mm): Zone [GND] on F.Cu
+
+** Found 0 Footprint errors **
+
+** End of Report **

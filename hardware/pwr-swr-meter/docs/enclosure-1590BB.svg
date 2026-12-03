@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1110" viewBox="0 0 1000 1110"><rect width="1000" height="1110" fill="#fff"/><text x="40.0" y="48.0" font-size="14" text-anchor="start" font-weight="bold" font-family="DejaVu Sans, Arial">1. Top view, lid off - PCB on 4 x M3 standoffs (10 mm)</text>
+<rect x="40.0" y="60.0" width="478.0" height="376.0" stroke="#000" fill="none" stroke-width="2"/>
+<rect x="52.0" y="72.0" width="454.0" height="352.0" stroke="#888" fill="none" stroke-width="1.2" stroke-dasharray="4 3"/>
+<rect x="87.0" y="142.0" width="384.0" height="276.0" stroke="#060" fill="#e8f5e8" stroke-width="1.2"/>
+<text x="207.0" y="282.0" font-size="13" text-anchor="start" font-weight="normal" font-family="DejaVu Sans, Arial">PCB 96 x 69</text>
+<circle cx="125.0" cy="158.0" r="6.4" stroke="#c00" fill="none" stroke-width="1.5"/>
+<text x="133.0" y="162.0" font-size="10" text-anchor="start" font-weight="normal" font-family="DejaVu Sans, Arial">21.2 / 24.5</text>
+<circle cx="433.0" cy="158.0" r="6.4" stroke="#c00" fill="none" stroke-width="1.5"/>
+<text x="441.0" y="162.0" font-size="10" text-anchor="start" font-weight="normal" font-family="DejaVu Sans, Arial">98.2 / 24.5</text>
+<circle cx="105.0" cy="298.0" r="6.4" stroke="#c00" fill="none" stroke-width="1.5"/>
+<text x="113.0" y="302.0" font-size="10" text-anchor="start" font-weight="normal" font-family="DejaVu Sans, Arial">16.2 / 59.5</text>
+<circle cx="431.0" cy="394.0" r="6.4" stroke="#c00" fill="none" stroke-width="1.5"/>
+<text x="439.0" y="398.0" font-size="10" text-anchor="start" font-weight="normal" font-family="DejaVu Sans, Arial">97.8 / 83.5</text>
+<text x="36.0" y="194.0" font-size="12" text-anchor="end" font-weight="bold" font-family="DejaVu Sans, Arial">TX</text>
+<text x="522.0" y="194.0" font-size="12" text-anchor="start" font-weight="bold" font-family="DejaVu Sans, Arial">ANT</text>
+<text x="40.0" y="464.0" font-size="11" text-anchor="start" font-weight="normal" font-family="DejaVu Sans, Arial">Standoff holes (red), Ø3.2 through the floor, x / y measured from the left and back outer edges.</text>
+<text x="40.0" y="480.0" font-size="11" text-anchor="start" font-weight="normal" font-family="DejaVu Sans, Arial">The DC/USB edge of the PCB sits 1.5 mm from the inner front wall so the jacks reach the wall.</text>
+<text x="40.0" y="548.0" font-size="14" text-anchor="start" font-weight="bold" font-family="DejaVu Sans, Arial">2a. left end wall (TX)</text>
+<rect x="40.0" y="560.0" width="188.0" height="68.0" stroke="#000" fill="none" stroke-width="2"/>
+<circle cx="163.0" cy="598.2" r="16.0" stroke="#c00" fill="none" stroke-width="1.5"/>
+<text x="40.0" y="644.0" font-size="10" text-anchor="start" font-weight="normal" font-family="DejaVu Sans, Arial">N jack: Ø16 hole, centre 32.5 mm from</text>
+<text x="40.0" y="658.0" font-size="10" text-anchor="start" font-weight="normal" font-family="DejaVu Sans, Arial">the back edge, 14.9 mm above the bottom</text>
+<text x="40.0" y="672.0" font-size="10" text-anchor="start" font-weight="normal" font-family="DejaVu Sans, Arial">(back = away from DC/USB); 4 x Ø3.2 flange</text>
+<text x="340.0" y="548.0" font-size="14" text-anchor="start" font-weight="bold" font-family="DejaVu Sans, Arial">2b. right end wall (ANT)</text>
+<rect x="340.0" y="560.0" width="188.0" height="68.0" stroke="#000" fill="none" stroke-width="2"/>
+<circle cx="405.0" cy="598.2" r="16.0" stroke="#c00" fill="none" stroke-width="1.5"/>
+<text x="340.0" y="644.0" font-size="10" text-anchor="start" font-weight="normal" font-family="DejaVu Sans, Arial">N jack: Ø16 hole, centre 32.5 mm from</text>
+<text x="340.0" y="658.0" font-size="10" text-anchor="start" font-weight="normal" font-family="DejaVu Sans, Arial">the back edge, 14.9 mm above the bottom</text>
+<text x="340.0" y="672.0" font-size="10" text-anchor="start" font-weight="normal" font-family="DejaVu Sans, Arial">(back = away from DC/USB); 4 x Ø3.2 flange</text>
+<text x="640.0" y="548.0" font-size="14" text-anchor="start" font-weight="bold" font-family="DejaVu Sans, Arial">3. Front long wall (seen from outside)</text>
+<rect x="640.0" y="560.0" width="239.0" height="68.0" stroke="#000" fill="none" stroke-width="2"/>
+<circle cx="687.5" cy="585.8" r="11.0" stroke="#c00" fill="none" stroke-width="1.5"/>
+<rect x="711.5" y="591.6" width="20.0" height="8.0" stroke="#c00" fill="none" stroke-width="1.5"/>
+<text x="640.0" y="644.0" font-size="10" text-anchor="start" font-weight="normal" font-family="DejaVu Sans, Arial">DC jack: Ø11, 23.8 mm from left, 21.1 mm up</text>
+<text x="640.0" y="658.0" font-size="10" text-anchor="start" font-weight="normal" font-family="DejaVu Sans, Arial">USB-C: 10 x 4 slot (12 x 7 for thick plugs),</text>
+<text x="640.0" y="672.0" font-size="10" text-anchor="start" font-weight="normal" font-family="DejaVu Sans, Arial">   centre 40.8 mm from left, 16.2 mm up</text>
+<text x="640.0" y="686.0" font-size="10" text-anchor="start" font-weight="normal" font-family="DejaVu Sans, Arial">FAULT cable: Ø4 hole / grommet near J301</text>
+<text x="40.0" y="808.0" font-size="14" text-anchor="start" font-weight="bold" font-family="DejaVu Sans, Arial">4a. Lid, version A (CYD 2.8")</text>
+<rect x="40.0" y="820.0" width="239.0" height="188.0" stroke="#000" fill="none" stroke-width="2"/>
+<rect x="97.5" y="864.0" width="124.0" height="94.0" stroke="#c00" fill="none" stroke-width="1.5"/>
+<circle cx="251.0" cy="850.0" r="5.0" stroke="#c00" fill="none" stroke-width="1.5"/>
+<circle cx="251.0" cy="874.0" r="5.0" stroke="#c00" fill="none" stroke-width="1.5"/>
+<circle cx="251.0" cy="972.0" r="12.4" stroke="#c00" fill="none" stroke-width="1.5"/>
+<text x="40.0" y="1024.0" font-size="10" text-anchor="start" font-weight="normal" font-family="DejaVu Sans, Arial">Window ~62 x 47 (2.8" CYD; measure your module), 4 x M3 from the CYD holes</text>
+<text x="40.0" y="1038.0" font-size="10" text-anchor="start" font-weight="normal" font-family="DejaVu Sans, Arial">Ø5 LEDs red/green, Ø12.4 buzzer (12 mm, sound hole Ø3 if mounted inside)</text>
+<text x="500.0" y="808.0" font-size="14" text-anchor="start" font-weight="bold" font-family="DejaVu Sans, Arial">4b. Lid, version B (ST7735 1.8" + 3 buttons)</text>
+<rect x="500.0" y="820.0" width="239.0" height="188.0" stroke="#000" fill="none" stroke-width="2"/>
+<rect x="569.5" y="856.0" width="74.0" height="60.0" stroke="#c00" fill="none" stroke-width="1.5"/>
+<circle cx="579.5" cy="960.0" r="7.2" stroke="#c00" fill="none" stroke-width="1.5"/>
+<circle cx="611.5" cy="960.0" r="7.2" stroke="#c00" fill="none" stroke-width="1.5"/>
+<circle cx="643.5" cy="960.0" r="7.2" stroke="#c00" fill="none" stroke-width="1.5"/>
+<circle cx="711.0" cy="850.0" r="5.0" stroke="#c00" fill="none" stroke-width="1.5"/>
+<circle cx="711.0" cy="874.0" r="5.0" stroke="#c00" fill="none" stroke-width="1.5"/>
+<circle cx="711.0" cy="972.0" r="12.4" stroke="#c00" fill="none" stroke-width="1.5"/>
+<text x="500.0" y="1024.0" font-size="10" text-anchor="start" font-weight="normal" font-family="DejaVu Sans, Arial">Window ~37 x 30 (1.8" ST7735), 3 x Ø7.2 for 12 mm tactile buttons + caps (UP DOWN OK)</text>
+<text x="500.0" y="1038.0" font-size="10" text-anchor="start" font-weight="normal" font-family="DejaVu Sans, Arial">Ø5 LEDs, Ø12.4 buzzer - same as version A. Wire everything to the FRONT PANEL header J403</text>
+<text x="40.0" y="1075.0" font-size="11" text-anchor="start" font-weight="bold" font-family="DejaVu Sans, Arial">All box dimensions are nominal (Hammond catalogue, walls have draft): check against your box and your</text>
+<text x="40.0" y="1090.0" font-size="11" text-anchor="start" font-weight="bold" font-family="DejaVu Sans, Arial">N jacks / DC jack before drilling. Heights assume 10 mm standoffs (a 25 mm N flange needs the axis >= 13 mm up) and a 3 mm floor.</text></svg>

@@ -23,6 +23,8 @@ POWER_SYMBOLS = {
 }
 
 _CUSTOM = custom_symbols()
+CUSTOM_LIBS = {"sa818_radio", "pwrswr"}
+COMMENT = "SA818 VHF/UHF radio board - "
 
 
 def uid(*parts):
@@ -35,7 +37,7 @@ def snap(v):
 
 def get_symbol(lib_id):
     lib, name = lib_id.split(":")
-    if lib == "sa818_radio":
+    if lib in CUSTOM_LIBS:
         import copy
         s = copy.deepcopy(_CUSTOM[name])
         s[1] = '"' + lib_id + '"'
@@ -327,7 +329,7 @@ class Project:
         libs = "\n".join("    " + dump(s, 2) for s in lib_cache.values())
         tb = (
             f'(title_block (title {q(sheet.title)}) (date {q(self.date)}) (rev {q(self.rev)}) '
-            f'(company {q(self.company)}) (comment 1 {q("SA818 VHF/UHF radio board - " + sheet.name)}))'
+            f'(company {q(self.company)}) (comment 1 {q(COMMENT + sheet.name)}))'
         )
         su = self.root_uuid if is_root else uid(self.name, "file", sheet.filename)
         out = (

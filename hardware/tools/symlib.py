@@ -252,11 +252,53 @@ def custom_symbols():
         top=[("8", "VDD", "power_in")], bottom=[("4", "VSS", "power_in")],
         width=12.7, keywords="headphone amplifier",
     )
+    # ---- PWR/SWR meter parts (library "pwrswr")
+    S["MCP6002"] = make_ic(
+        "MCP6002", "U", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+        "Dual rail-to-rail CMOS op-amp, 1.8-6 V, 1 MHz, SOIC-8 (both units in one symbol)",
+        left=[("3", "+A", "input"), ("2", "-A", "input"), None, ("5", "+B", "input"), ("6", "-B", "input")],
+        right=[("1", "OUTA", "output"), None, None, ("7", "OUTB", "output")],
+        top=[("8", "V+", "power_in")], bottom=[("4", "V-", "power_in")],
+        width=12.7, keywords="op-amp rail-to-rail")
+    S["LM339"] = make_ic(
+        "LM339", "U", "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+        "Quad open-collector comparator, 2-36 V, SOIC-14 (all four units in one symbol)",
+        left=[("7", "+1", "input"), ("6", "-1", "input"), ("5", "+2", "input"), ("4", "-2", "input"),
+              ("9", "+3", "input"), ("8", "-3", "input"), ("11", "+4", "input"), ("10", "-4", "input")],
+        right=[("1", "OUT1", "open_collector"), ("2", "OUT2", "open_collector"),
+               ("14", "OUT3", "open_collector"), ("13", "OUT4", "open_collector")],
+        top=[("3", "V+", "power_in")], bottom=[("12", "GND", "power_in")],
+        width=12.7, keywords="comparator quad")
+    S["ESP32C3_SuperMini"] = make_ic(
+        "ESP32C3_SuperMini", "A", "pwrswr:ESP32C3_SuperMini",
+        "ESP32-C3 SuperMini board, 22.5x18 mm, 2x8 pins 2.54 mm, rows 15.24 mm apart (USB-C at the top)",
+        left=[("1", "5V", "power_in"), ("2", "GND", "power_in"), ("3", "3V3", "power_out"),
+              ("4", "GPIO4", "bidirectional"), ("5", "GPIO3", "bidirectional"), ("6", "GPIO2", "bidirectional"),
+              ("7", "GPIO1", "bidirectional"), ("8", "GPIO0", "bidirectional")],
+        right=[("16", "GPIO5", "bidirectional"), ("15", "GPIO6", "bidirectional"), ("14", "GPIO7", "bidirectional"),
+               ("13", "GPIO8", "bidirectional"), ("12", "GPIO9", "bidirectional"), ("11", "GPIO10", "bidirectional"),
+               ("10", "GPIO20/RX", "bidirectional"), ("9", "GPIO21/TX", "bidirectional")],
+        width=20.32, keywords="ESP32-C3 SuperMini")
+    S["Coupler"] = make_ic(
+        "Coupler", "DC", "pwrswr:Coupler_50W_16mm",
+        "Single-section microstrip directional coupler made of PCB copper (net tie 1-2 main line, 3-4 coupled line)",
+        left=[("1", "MAIN_L", "passive"), None, ("3", "CPL_L", "passive")],
+        right=[("2", "MAIN_R", "passive"), None, ("4", "CPL_R", "passive")],
+        width=17.78, keywords="directional coupler SWR")
+    S["CapTap"] = make_ic(
+        "CapTap", "CT", "pwrswr:CapTap_0p15pF",
+        "Printed capacitive RF voltage sample: B.Cu pad under the 50 ohm line, about 0.15 pF",
+        left=[("1", "TAP", "passive")], width=7.62, keywords="RF sample")
     return S
 
 
-def write_custom_library(path):
+PWRSWR_SYMBOLS = ("MCP6002", "LM339", "ESP32C3_SuperMini", "Coupler", "CapTap")
+
+
+def write_custom_library(path, names=None):
     syms = custom_symbols()
+    if names is not None:
+        syms = {k: v for k, v in syms.items() if k in names}
     body = "\n".join("  " + dump(s, 1) for s in syms.values())
     with open(path, "w") as fh:
         fh.write("(kicad_symbol_lib (version 20220914) (generator kicad_symbol_editor)\n")

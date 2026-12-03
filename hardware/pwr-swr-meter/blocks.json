@@ -1,0 +1,233 @@
+[
+ {
+  "sheet": "Power",
+  "block": "Inputs: DC jack 7-28 V (same supply as the transceiver) and USB-C 5 V",
+  "parts": [
+   "J1",
+   "F1",
+   "D1",
+   "D2",
+   "C1",
+   "C2",
+   "R1",
+   "R2",
+   "C3",
+   "TP1",
+   "J2",
+   "R3",
+   "R4",
+   "F2",
+   "D3"
+  ]
+ },
+ {
+  "sheet": "Power",
+  "block": "5 V buck (LMR16006, 0.6 A) + 3.3 V LDO",
+  "parts": [
+   "U1",
+   "C4",
+   "D4",
+   "L1",
+   "R5",
+   "R6",
+   "C5",
+   "C6",
+   "D5",
+   "C7",
+   "C8",
+   "U2",
+   "C9",
+   "C10",
+   "TP2",
+   "TP3"
+  ]
+ },
+ {
+  "sheet": "Power",
+  "block": "Filtered analog rails",
+  "parts": [
+   "FB1",
+   "C11",
+   "C12",
+   "FB2",
+   "C13",
+   "C14"
+  ]
+ },
+ {
+  "sheet": "Power",
+  "block": "Mounting holes (M3, grounded: also the RF ground to the box)",
+  "parts": [
+   "H1",
+   "H2",
+   "H3",
+   "H4"
+  ]
+ },
+ {
+  "sheet": "RF",
+  "block": "Through line: N 'TX' -> FWD coupler -> REF coupler -> N 'ANT' (50 ohm, 2.6 mm)",
+  "parts": [
+   "J101",
+   "CT101",
+   "DC101",
+   "DC102",
+   "R101",
+   "R102",
+   "J102"
+  ]
+ },
+ {
+  "sheet": "RF",
+  "block": "Band detector: 145 MHz vs 435 MHz (series-resonant branches + zero-bias Schottky)",
+  "parts": [
+   "L101",
+   "C101",
+   "R103",
+   "D101",
+   "C102",
+   "R104",
+   "L102",
+   "C103",
+   "R105",
+   "D102",
+   "C104",
+   "R106",
+   "TP101",
+   "TP102"
+  ]
+ },
+ {
+  "sheet": "Detectors",
+  "block": "FWD detector",
+  "parts": [
+   "R201",
+   "R202",
+   "R203",
+   "R204",
+   "C201",
+   "C202",
+   "U201",
+   "R205",
+   "C203",
+   "C204"
+  ]
+ },
+ {
+  "sheet": "Detectors",
+  "block": "REF detector",
+  "parts": [
+   "R206",
+   "R207",
+   "R208",
+   "R209",
+   "C205",
+   "C206",
+   "U202",
+   "R210",
+   "C207",
+   "C208"
+  ]
+ },
+ {
+  "sheet": "Detectors",
+  "block": "Buffers (AD8307 output is 12.5 kohm) + ADC feed",
+  "parts": [
+   "U203",
+   "C209",
+   "R211",
+   "C210",
+   "R212",
+   "C211",
+   "TP201",
+   "TP202"
+  ]
+ },
+ {
+  "sheet": "Alarm",
+  "block": "LM339: SWR comparator, power gate, band, 1 s hold",
+  "parts": [
+   "U301",
+   "C301",
+   "R301",
+   "R302",
+   "R303",
+   "R304",
+   "R305",
+   "R306",
+   "C302",
+   "R307",
+   "RV301",
+   "C303",
+   "R308",
+   "D301",
+   "C304",
+   "R309",
+   "R310",
+   "R311",
+   "R312",
+   "R313",
+   "TP301",
+   "TP302"
+  ]
+ },
+ {
+  "sheet": "Alarm",
+  "block": "Alarm outputs: buzzer (on the front panel), FAULT (open drain), red LED. Hardware OR firmware",
+  "parts": [
+   "D302",
+   "R314",
+   "Q301",
+   "D303",
+   "D304",
+   "R315",
+   "Q302",
+   "D305",
+   "J301",
+   "Q303",
+   "R316",
+   "R317"
+  ]
+ },
+ {
+  "sheet": "Control",
+  "block": "ADS1115 (0x48) + TCA9554 (0x20)",
+  "parts": [
+   "U401",
+   "C401",
+   "U402",
+   "C402",
+   "R401",
+   "R402",
+   "R403",
+   "R404",
+   "R405"
+  ]
+ },
+ {
+  "sheet": "Control",
+  "block": "Version B: ESP32-C3 SuperMini + ST7735 1.8\" display + 3 buttons",
+  "parts": [
+   "A401",
+   "D401",
+   "J401",
+   "R406",
+   "R407",
+   "C403",
+   "R408",
+   "C404",
+   "R409",
+   "C405",
+   "J402"
+  ]
+ },
+ {
+  "sheet": "Control",
+  "block": "Front panel (buttons + LEDs) and version A: CYD",
+  "parts": [
+   "J403",
+   "D402",
+   "J404"
+  ]
+ }
+]
