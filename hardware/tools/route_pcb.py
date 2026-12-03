@@ -60,7 +60,7 @@ def write_project_rules():
     d["net_settings"]["netclass_patterns"] = [
         {"netclass": name, "pattern": pat} for name, *_, pats in NETCLASSES for pat in pats]
     r = d["board"]["design_settings"]["rules"]
-    r.update(min_clearance=0.15, min_track_width=0.15, min_via_diameter=0.45, min_through_hole_diameter=0.25,
+    r.update(min_clearance=0.15, min_track_width=0.15, min_via_diameter=0.4, min_through_hole_diameter=0.25,
              min_copper_edge_clearance=0.3, min_hole_clearance=0.25)
     r["min_through_hole_diameter"] = 0.2  # QFN thermal vias (JLC 4-layer allows 0.15-0.2 mm)
     d["board"]["design_settings"]["track_widths"] = [0.0, 0.2, 0.38, 0.6, 1.0]
