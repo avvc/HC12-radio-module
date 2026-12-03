@@ -43,7 +43,7 @@ if VARIANT == "single":
         "J3": (37.5, 85.0, 0),             # battery JST-XH
         "U2": (42.0, 77.0, 0),             # DW01A
         "Q2": (46.0, 77.0, 0),             # FS8205A
-        "SW1": (3.0, 66.0, 90),            # power switch on the left edge
+        "SW1": (3.0, 70.5, 90),            # power switch on the left edge
         "U3": (36.0, 70.0, 180),           # TPS63001
         "L2": (41.0, 70.0, 90),
         # audio / UI (bottom right)
