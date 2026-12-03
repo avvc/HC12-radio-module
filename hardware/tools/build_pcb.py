@@ -18,12 +18,14 @@ import xml.etree.ElementTree as ET
 
 import pcbnew
 
+import boardcfg as cfg
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-PRJ = os.path.normpath(os.path.join(HERE, "..", "sa818-radio-board"))
-PCB = os.path.join(PRJ, "sa818-radio-board.kicad_pcb")
+PRJ = cfg.PRJ
+PCB = cfg.PCB
 NETXML = os.path.join(PRJ, "out", "net.xml")
 SYSLIB = "/usr/share/kicad/footprints"
-W, H = 100.0, 100.0
+W, H = cfg.W, cfg.H
 OX, OY = 50.0, 50.0  # board origin offset inside the KiCad page
 
 POWER_NETS = {"GND", "+3V3", "+3.3VA", "VSYS", "VSW", "VRF_V", "VRF_U", "VAMP", "+BATT", "VIN", "VBUS"}
@@ -133,6 +135,11 @@ REGIONS = {
 }
 
 
+if cfg.FIXED is not None:
+    FIXED = cfg.FIXED
+    REGIONS = cfg.REGIONS
+
+
 def load_fp(fpid):
     lib, name = fpid.split(":")
     path = os.path.join(PRJ, "lib", lib + ".pretty") if lib == "sa818_radio" else os.path.join(SYSLIB, lib + ".pretty")
@@ -203,6 +210,11 @@ def main():
 
     def region_for(ref):
         sheet = comps[ref]["sheet"]
+        if sheet == "/UI and mechanics/":
+            b = blocks[block_of.get(ref, 0)]["block"]
+            return REGIONS["/UI and mechanics/" if "LED" in b else "/UI and mechanics/B"]
+        if sheet in REGIONS:
+            return REGIONS[sheet]
         if sheet == "/SWR meter/":
             # which detector chain: look at the nets of the part
             nn = [pad_net.get((ref, p.GetNumber()), "") for p in fps[ref].Pads()]
@@ -224,7 +236,7 @@ def main():
         place(ref, x, y, r)
 
     # keep-outs: RF lines between modules/filters and SMA ground pads
-    keepouts = [(23.6, 0.0, 26.4, 36.0), (86.6, 0.0, 89.4, 36.0)]
+    keepouts = [(FIXED[c[1]][0] - 1.4, 0.0, FIXED[c[1]][0] + 1.4, 36.0) for c in cfg.CHAINS]
 
     def free(b, region):
         if b[0] < region[0] or b[1] < region[1] or b[2] > region[2] or b[3] > region[3]:

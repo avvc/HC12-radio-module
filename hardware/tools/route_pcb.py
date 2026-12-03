@@ -13,13 +13,15 @@ import sys
 
 import pcbnew
 
+import boardcfg as cfg
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-PRJ = os.path.normpath(os.path.join(HERE, "..", "sa818-radio-board"))
-PCB = os.path.join(PRJ, "sa818-radio-board.kicad_pcb")
-PRO = os.path.join(PRJ, "sa818-radio-board.kicad_pro")
+PRJ = cfg.PRJ
+PCB = cfg.PCB
+PRO = cfg.PRO
 OUT = os.path.join(PRJ, "out")
 OX, OY = 50.0, 50.0
-W, H = 100.0, 100.0
+W, H = cfg.W, cfg.H
 
 W_RF = 0.38
 NETCLASSES = [
@@ -30,7 +32,7 @@ NETCLASSES = [
     # power nets that must enter 0.5 mm pitch pins (QFN/VSON/VSSOP)
     ("PowerFine", 0.30, 0.15, 0.50, 0.25, ["+3V3", "*CHG_SW", "*CHG_PMID", "*BB_L*", "VAMP"]),
     # SA818 supplies are copper zones on In2 (not autorouted)
-    ("RFSupply", 0.80, 0.15, 0.60, 0.30, ["VRF_*"]),
+    ("RFSupply", 0.80, 0.15, 0.60, 0.30, ["VRF_*", "VRF"]),
     ("RF", W_RF, 0.25, 0.50, 0.25, ["*RF_*", "*CPL_*"]),
 ]
 NOT_ROUTED = {"GND"}   # planes / zones + fan-out vias
@@ -97,11 +99,11 @@ def obstacles(board):
             obs.append((pcbnew.ToMM(b.GetLeft()) - OX, pcbnew.ToMM(b.GetTop()) - OY,
                         pcbnew.ToMM(b.GetRight()) - OX, pcbnew.ToMM(b.GetBottom()) - OY))
         # module bodies (castellated SA818 area) are fine for vias only outside the courtyard
-        if fp.GetReference() in ("U101", "U201"):
+        if fp.GetReference() in cfg.MODULES:
             b = fp.GetBoundingBox(False, False)
             obs.append((pcbnew.ToMM(b.GetLeft()) - OX, pcbnew.ToMM(b.GetTop()) - OY,
                         pcbnew.ToMM(b.GetRight()) - OX, pcbnew.ToMM(b.GetBottom()) - OY))
-    for ref in ("DC101", "DC201"):
+    for ref in cfg.COUPLERS:
         obs.append(coupler_rect(board, ref))
     for t in board.GetTracks():
         if t.GetClass() == "PCB_TRACK":
@@ -180,8 +182,7 @@ def add_zone(board, layer, net, priority=0, clearance=0.25):
 def rf_routes(board):
     """Hand routes of both RF chains. Returns list of (path, net) for fencing."""
     paths = []
-    for b, sma, dc, f2, f1, mod in (("V", "J101", "DC101", "FL102", "FL101", "U101"),
-                                    ("U", "J201", "DC201", "FL202", "FL201", "U201")):
+    for b, sma, dc, f2, f1, mod, fb in cfg.CHAINS:
         xs, ys, n_ant = pad_xy(board, sma, "1")
         x2, y2, _ = pad_xy(board, dc, "2")
         p1 = [(xs, ys), (x2, y2)]
@@ -263,8 +264,12 @@ def vrf_trunk(board, fb, mod, width=1.0):
 
 def add_edge_keepouts(board, w=0.6):
     """No tracks/vias in a strip along the board edge (SMA areas excepted)."""
-    strips = [(0, H - w, W, H), (0, 0, w, H), (W - w, 0, W, H),
-              (0, 0, 19.5, w), (30.5, 0, 82.5, w), (93.5, 0, W, w)]
+    strips = [(0, H - w, W, H), (0, 0, w, H), (W - w, 0, W, H)]
+    x = 0.0
+    for g0, g1 in cfg.EDGE_GAPS:
+        strips.append((x, 0, g0, w))
+        x = g1
+    strips.append((x, 0, W, w))
     for x0, y0, x1, y1 in strips:
         z = pcbnew.ZONE(board)
         z.SetIsRuleArea(True)
@@ -292,12 +297,12 @@ def prep():
     board.SetLayerName(pcbnew.In1_Cu, "In1.Cu")
     gnd = board.FindNet("GND")
     paths = rf_routes(board)
-    for dc in ("DC101", "DC201"):
+    for dc in cfg.COUPLERS:
         coupler_stubs(board, dc)
         add_coupler_keepout(board, dc)
     add_edge_keepouts(board)
-    vrf_trunk(board, "FB3", "U101")
-    vrf_trunk(board, "FB4", "U201")
+    for c in cfg.CHAINS:
+        vrf_trunk(board, c[6], c[5])
     print("GND fan-out before routing:", gnd_fanout(board))
     nv = 0  # fence vias are added after routing (finish), so the router never collides with them
     # planes: In1 solid GND (RF reference); outer layers and In2 get GND fill after routing
@@ -396,11 +401,11 @@ def obstacles_all(board):
             b = p.GetBoundingBox()
             obs.append((pcbnew.ToMM(b.GetLeft()) - OX, pcbnew.ToMM(b.GetTop()) - OY,
                         pcbnew.ToMM(b.GetRight()) - OX, pcbnew.ToMM(b.GetBottom()) - OY))
-        if fp.GetReference() in ("U101", "U201"):
+        if fp.GetReference() in cfg.MODULES:
             b = fp.GetBoundingBox(False, False)
             obs.append((pcbnew.ToMM(b.GetLeft()) - OX, pcbnew.ToMM(b.GetTop()) - OY,
                         pcbnew.ToMM(b.GetRight()) - OX, pcbnew.ToMM(b.GetBottom()) - OY))
-    for ref in ("DC101", "DC201"):
+    for ref in cfg.COUPLERS:
         obs.append(coupler_rect(board, ref))
     for t in board.GetTracks():
         w = pcbnew.ToMM(t.GetWidth()) / 2
@@ -647,18 +652,19 @@ def finish():
     gnd = board.FindNet("GND")
     nf = 0
     # SA818 supplies: In2 copper areas under each radio, reached by vias next to every pad
-    vrf_v = add_zone(board, pcbnew.In2_Cu, board.FindNet("VRF_V"), 2)
-    set_outline(vrf_v, [(0.8, 21.0), (24.0, 21.0), (24.0, 73.0), (0.8, 73.0)])
-    vrf_u = add_zone(board, pcbnew.In2_Cu, board.FindNet("VRF_U"), 2)
-    set_outline(vrf_u, [(62.0, 21.0), (99.2, 21.0), (99.2, 73.0), (62.0, 73.0)])
-    nf += gnd_fanout(board, "VRF_V") + gnd_fanout(board, "VRF_U")
+    for c in cfg.CHAINS:
+        mx = pcbnew.ToMM(board.FindFootprintByReference(c[5]).GetPosition().x) - OX
+        vnet = pad_xy(board, c[6], "2")[2]
+        z = add_zone(board, pcbnew.In2_Cu, vnet, 2)
+        set_outline(z, [(max(0.8, mx - 12.2), 21.0), (min(W - 0.8, mx + 11.0), 21.0),
+                        (min(W - 0.8, mx + 11.0), 73.0), (max(0.8, mx - 12.2), 73.0)])
+        nf += gnd_fanout(board, vnet.GetNetname())
     obs = obstacles_all(board)
     paths = []
-    for b, sma, dc, f2, f1, mod in (("V", "J101", "DC101", "FL102", "FL101", "U101"),
-                                    ("U", "J201", "DC201", "FL202", "FL201", "U201")):
+    for b, sma, dc, f2, f1, mod, fb in cfg.CHAINS:
         paths.append([pad_xy(board, sma, "1")[:2], pad_xy(board, dc, "2")[:2]])
         paths.append([pad_xy(board, dc, "1")[:2], pad_xy(board, f1, "1")[:2]])
-    obs += [coupler_bbox(board, "DC101"), coupler_bbox(board, "DC201")]
+    obs += [coupler_bbox(board, d) for d in cfg.COUPLERS]
     nv = sum(fence(board, p, gnd, obs) for p in paths)
     nv += ep_ties(board)
     for layer in (pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In2_Cu):

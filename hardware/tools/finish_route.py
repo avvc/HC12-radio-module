@@ -16,13 +16,15 @@ import sys
 import numpy as np
 import pcbnew
 
+import boardcfg as cfg
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-PRJ = os.path.normpath(os.path.join(HERE, "..", "sa818-radio-board"))
-PCB = os.path.join(PRJ, "sa818-radio-board.kicad_pcb")
+PRJ = cfg.PRJ
+PCB = cfg.PCB
 DRC = os.path.join(PRJ, "out", "drc.txt")
 OX, OY = 50.0, 50.0
 G = 0.1                     # grid (mm)
-N = int(100 / G) + 1
+N = int(max(cfg.W, cfg.H) / G) + 1
 TW = 0.15                   # track width
 CL = 0.2                    # clearance used for routing (rules: 0.15 signal, 0.2 power)
 VD, VH = 0.45, 0.2          # via
@@ -80,7 +82,7 @@ def build_obstacles(board, net):
             if p.GetDrillSize().x > 0:
                 paint_rect(via_obs, x0 - 0.3, y0 - 0.3, x1 + 0.3, y1 + 0.3)
         # never route through the couplers or under the SA818 castellations' keep-in
-        if fp.GetReference() in ("DC101", "DC201"):
+        if fp.GetReference() in cfg.COUPLERS:
             b = fp.GetBoundingBox(False, False)
             x0, y0 = pcbnew.ToMM(b.GetLeft()) - OX, pcbnew.ToMM(b.GetTop()) - OY
             x1, y1 = pcbnew.ToMM(b.GetRight()) - OX, pcbnew.ToMM(b.GetBottom()) - OY
@@ -107,11 +109,12 @@ def build_obstacles(board, net):
         paint_seg(via_obs, x0, y0, x1, y1, w + vinfl) if t.GetLayer() in obs else None
     # board edge
     e = 0.5
+    W, H = cfg.W, cfg.H
     for l in LAYERS:
-        paint_rect(obs[l], 0, 0, 100, e); paint_rect(obs[l], 0, 100 - e, 100, 100)
-        paint_rect(obs[l], 0, 0, e, 100); paint_rect(obs[l], 100 - e, 0, 100, 100)
-    paint_rect(via_obs, 0, 0, 100, 1); paint_rect(via_obs, 0, 99, 100, 100)
-    paint_rect(via_obs, 0, 0, 1, 100); paint_rect(via_obs, 99, 0, 100, 100)
+        paint_rect(obs[l], 0, 0, W, e); paint_rect(obs[l], 0, H - e, W, H)
+        paint_rect(obs[l], 0, 0, e, H); paint_rect(obs[l], W - e, 0, W, H)
+    paint_rect(via_obs, 0, 0, W, 1); paint_rect(via_obs, 0, H - 1, W, H)
+    paint_rect(via_obs, 0, 0, 1, H); paint_rect(via_obs, W - 1, 0, W, H)
     return obs, via_obs
 
 

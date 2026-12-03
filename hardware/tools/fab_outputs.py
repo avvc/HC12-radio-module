@@ -16,9 +16,11 @@ import subprocess
 import xml.etree.ElementTree as ET
 import zipfile
 
+import boardcfg as cfg
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-PRJ = os.path.normpath(os.path.join(HERE, "..", "sa818-radio-board"))
-NAME = "sa818-radio-board"
+PRJ = cfg.PRJ
+NAME = cfg.NAME
 PCB = os.path.join(PRJ, NAME + ".kicad_pcb")
 OUT = os.path.join(PRJ, "production")
 
@@ -47,7 +49,7 @@ LCSC = {
 }
 # parts that are not assembled by JLCPCB (hand-soldered or not components)
 SKIP_PREFIX = ("TP", "H", "DC")
-HAND = {"U101", "U201"}  # SA818 modules: not stocked at LCSC, solder by hand
+HAND = set(cfg.MODULES)  # SA818 modules: not stocked at LCSC, solder by hand
 
 
 def run(*args):

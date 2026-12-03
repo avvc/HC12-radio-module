@@ -8,13 +8,14 @@ import os
 import shutil
 import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-PRJ = os.path.normpath(os.path.join(HERE, "..", "sa818-radio-board"))
-NAME = "sa818-radio-board"
+import boardcfg as cfg
 
-KICAD_FILES = [NAME + ".kicad_pro", NAME + ".kicad_sch", NAME + ".kicad_pcb", NAME + ".kicad_dru",
-               "power.kicad_sch", "radio_vhf.kicad_sch", "radio_uhf.kicad_sch", "swr.kicad_sch",
-               "control.kicad_sch", "audio.kicad_sch", "ui.kicad_sch", "sym-lib-table", "fp-lib-table"]
+HERE = os.path.dirname(os.path.abspath(__file__))
+PRJ = cfg.PRJ
+NAME = cfg.NAME
+
+KICAD_FILES = [NAME + ".kicad_pro", NAME + ".kicad_sch", NAME + ".kicad_pcb", NAME + ".kicad_dru"] + \
+    [s + ".kicad_sch" for s in cfg.SHEETS] + ["sym-lib-table", "fp-lib-table"]
 
 
 def main(target):
