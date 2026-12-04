@@ -35,9 +35,11 @@ BQ_STANDOFF = 15.0     # biquad: nylon standoff, reflector board top -> radiator
 DBQ_STANDOFF = 10.0    # double biquad
 MS_W = 2.8             # 50 ohm microstrip, 1.53 mm FR4 (er 4.5)
 DSPSL_W = 3.8          # 50 ohm double-sided parallel strip
-YAGI_FDTD = 0.91       # extra element-length factor (openEMS, FR4 modelled)
-YAGI_XT0 = 4.0         # balun: ground taper start (x, mm; reflector at 0, rear edge at -18)
-YAGI_XT1_BACK = 6.0    # balun: taper ends this far before the driven element
+YAGI_FDTD = 0.89       # extra element-length factor (openEMS, FR4 modelled)
+YAGI_FDTD_GEOM = dict(s1=32.0, s2=18.0)   # FDTD-tuned spacings (mm): reflector-DE, DE-D1
+YAGI_GAP = 1.0         # DE feed gap; RG316 soldered directly (shield -> -y arm, core -> +y arm)
+YAGI_XT0 = 4.0         # (old printed balun, kept for the FDTD 'full' mode only)
+YAGI_XT1_BACK = 6.0
 
 
 def V(x, y):
@@ -236,7 +238,8 @@ def fab(pcb, d, name):
 
 # ---------------------------------------------------------------- Yagi
 def yagi():
-    p = YAGI_NEC
+    p = dict(YAGI_NEC)
+    p.update(YAGI_FDTD_GEOM)
     nd = p["nel"] - 2
     xs = [0.0, p["s1"]] + [p["s1"] + p["s2"] + k * p["sd"] for k in range(nd)]
     ls = [p["lr"], p["ld"]] + [p["l1"] + (p["lN"] - p["l1"]) * k / (nd - 1) for k in range(nd)]
@@ -252,51 +255,38 @@ def yagi():
     outline = unary_union(shapes).buffer(1.0, join_style=1).buffer(-1.0, join_style=1)
     bd.outline(outline)
     h = TRACE / 2
-    # reflector (bottom, part of the feed ground = boom at its voltage null)
-    bd.track((0, -(ls[0] / 2 - h)), (0, ls[0] / 2 - h), TRACE, pcbnew.B_Cu, "GND")
-    # bottom ground: microstrip ground -> taper -> parallel strip
-    xt0, xt1 = YAGI_XT0, s1 - YAGI_XT1_BACK
-    bd.zone([(x_rear + 0.5, -sp + 0.5), (xt0, -sp + 0.5), (xt1, -DSPSL_W / 2), (s1 + DSPSL_W / 2, -DSPSL_W / 2),
-             (s1 + DSPSL_W / 2, DSPSL_W / 2), (xt1, DSPSL_W / 2), (xt0, sp - 0.5), (x_rear + 0.5, sp - 0.5)],
-            pcbnew.B_Cu, "GND")
-    # top: microstrip -> width step taper -> parallel strip
-    bd.track((x_rear + 4.5, 0), (xt0, 0), MS_W, pcbnew.F_Cu, "RF")
-    bd.zone([(xt0, -MS_W / 2), (xt1, -DSPSL_W / 2), (s1 + DSPSL_W / 2, -DSPSL_W / 2),
-             (s1 + DSPSL_W / 2, DSPSL_W / 2), (xt1, DSPSL_W / 2), (xt0, MS_W / 2)], pcbnew.F_Cu, "RF")
-    # driven element: top arm up (-y), bottom arm down (+y)
+    # reflector: bottom layer, floating (not connected to anything)
+    bd.gline((0, -(ls[0] / 2 - h)), (0, ls[0] / 2 - h), TRACE, pcbnew.B_Cu)
+    # driven element: two top-layer arms, 1 mm feed gap at the boom centre line
     half = ls[1] / 2 - h
-    bd.track((s1, 0), (s1, -half), TRACE, pcbnew.F_Cu, "RF")
-    bd.track((s1, 0), (s1, half), TRACE, pcbnew.B_Cu, "GND")
+    g = YAGI_GAP / 2
+    bd.track((s1, -(g + 1.5)), (s1, -half), TRACE, pcbnew.F_Cu, "SHIELD")
+    bd.track((s1, g + 1.5), (s1, half), TRACE, pcbnew.F_Cu, "CORE")
+    f = bd.fp("J1", (s1, 0), "RG316 coax")
+    bd.smd(f, "2", (s1, -(g + 1.5)), (TRACE, 3.0), "SHIELD")
+    bd.smd(f, "1", (s1, g + 1.5), (TRACE, 3.0), "CORE")
     # directors (parasitic, top)
     for i, (x, l) in enumerate(zip(xs[2:], ls[2:])):
         bd.gline((x, -(l / 2 - h)), (x, l / 2 - h), TRACE, pcbnew.F_Cu)
         bd.text(f"D{i + 1}", (x + 4.2, -(l / 2 - 1)), 1.4, angle=90)
     bd.text("R", (4.2, -(ls[0] / 2 - 1)), 1.4)
     bd.text("DE", (s1 + 4.4, -(ls[1] / 2 - 1.5)), 1.4, angle=90)
-    # feed: edge SMA / RP-SMA jack or coax pigtail
-    f = bd.fp("J1", (x_rear, 0), "RP-SMA edge / coax")
-    bd.smd(f, "1", (x_rear + 3.0, 0), (5.0, 1.5), "RF")
-    for y in (-3.4, 3.4):
-        bd.smd(f, "2", (x_rear + 3.0, y), (5.0, 2.4), "GND")
-        bd.smd(f, "2", (x_rear + 3.0, y), (5.0, 2.4), "GND", bottom=True)
-        bd.via((x_rear + 1.4, y), "GND")
-        bd.via((x_rear + 3.6, y), "GND")
-    for x in (x_rear + 7,):
-        for y in (-4.4, 4.4):
-            bd.via((x, y), "GND")
-    bd.track((x_rear + 7, -4.4), (x_rear + 7, -3.4), 0.8, pcbnew.F_Cu, "GND")
-    bd.track((x_rear + 7, 4.4), (x_rear + 7, 3.4), 0.8, pcbnew.F_Cu, "GND")
-    bd.track((x_rear + 3.6, -3.4), (x_rear + 7, -3.4), 0.8, pcbnew.F_Cu, "GND")
-    bd.track((x_rear + 3.6, 3.4), (x_rear + 7, 3.4), 0.8, pcbnew.F_Cu, "GND")
+    bd.text("<- SHIELD", (s1 + 7.0, -3.6), 1.0)
+    bd.text("<- CORE", (s1 + 6.3, 3.6), 1.0)
+    # coax route: along the boom at y = -1.5 on the top side, cable-tie holes either side
+    for x in (s1 - 9.0, 12.0, -4.0):
+        for y in (-4.2, 1.2):
+            bd.hole((x, y), 1.8)
+    bd.gline((x_rear + 2, -1.5), (s1 - 3.0, -1.5), 0.15, pcbnew.F_SilkS)
+    bd.text("COAX", (-11.5, 0), 1.2)
     # mounting: rear tab + two on the spine
     for y in (-11, 11):
         bd.hole((-11.5, y), 3.2)
     for k in (2.5, 5.5):
         bd.hole((xs[2] + k * p["sd"], 0), 3.2)
     bd.text("WiFi 2.4 GHz YAGI 10 el", (xs[2] + 1.5 * p["sd"], 0), 1.2)
-    bd.text("~13 dBi  BEAM -->", (xs[2] + 3.5 * p["sd"], 0), 1.2)
+    bd.text("~12.5 dBi  BEAM -->", (xs[2] + 3.5 * p["sd"], 0), 1.2)
     bd.text("ELEMENTS VERTICAL", (xs[2] + 6.5 * p["sd"], 0), 1.2)
-    bd.text("COAX", (x_rear + 4.0, -7.2), 1.2)
     rep = bd.finish()
     return dict(name=bd.name, xs=xs, ls=ls, size=(x_end - x_rear, max(ls) + 4), rep=rep)
 

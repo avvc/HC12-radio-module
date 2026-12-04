@@ -1,31 +1,46 @@
 ** Drc report for  **
-** Created on 2026-12-04 13:47:54 **
+** Created on 2026-12-04 15:55:30 **
 
-** Found 8 DRC violations **
+** Found 13 DRC violations **
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
-    @(301.4350 mm, 100.0000 mm): Footprint H4
+    @(313.5150 mm, 100.0000 mm): Footprint H10
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
-    @(212.2450 mm, 100.0000 mm): Footprint H3
+    @(224.3250 mm, 100.0000 mm): Footprint H9
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
-    @(88.5000 mm, 111.0000 mm): Footprint H2
+    @(88.5000 mm, 111.0000 mm): Footprint H8
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
-    @(88.5000 mm, 89.0000 mm): Footprint H1
+    @(88.5000 mm, 89.0000 mm): Footprint H7
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
-    @(82.0000 mm, 100.0000 mm): Footprint J1
+    @(96.0000 mm, 101.2000 mm): Footprint H6
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(96.0000 mm, 95.8000 mm): Footprint H5
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(112.0000 mm, 101.2000 mm): Footprint H4
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(112.0000 mm, 95.8000 mm): Footprint H3
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(123.0000 mm, 101.2000 mm): Footprint H2
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(123.0000 mm, 95.8000 mm): Footprint H1
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(132.0000 mm, 100.0000 mm): Footprint J1
 [track_dangling]: Track has unconnected end
     Local override; Severity: warning
-    @(125.5200 mm, 100.0000 mm): Track [GND] on B.Cu, length 22.8350 mm
+    @(132.0000 mm, 102.0000 mm): Track [CORE] on F.Cu, length 20.3000 mm
 [track_dangling]: Track has unconnected end
     Local override; Severity: warning
-    @(125.5200 mm, 100.0000 mm): Track [RF] on F.Cu, length 22.8350 mm
-[track_dangling]: Track has unconnected end
-    Local override; Severity: warning
-    @(100.0000 mm, 76.5050 mm): Track [GND] on B.Cu, length 46.9900 mm
+    @(132.0000 mm, 98.0000 mm): Track [SHIELD] on F.Cu, length 20.3000 mm
 
 ** Found 0 unconnected pads **
 

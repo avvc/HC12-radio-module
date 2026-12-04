@@ -4,6 +4,7 @@
 Independent of the NEC2 design flow: copper is PEC sheets, FR4 is a lossy dielectric
 (er, tan d below), geometry is taken from the same functions that draw the KiCad boards.
 usage: fdtd.py biquad|dbiquad|yagi [er] [scale]
+(no scale / FDTD_STANDOFF given = exactly the published boards)
 """
 import math
 import os
@@ -185,7 +186,7 @@ def yagi(er, scale=1.0):
     bot.append(box(s1 - w / 2, 0, s1 + w / 2, ls[1] / 2 - e / 2))                    # DE bottom arm (+y)
     for x, l in zip(xs[2:], ls[2:]):
         top.append(box(x - w / 2, -(l / 2 - e / 2), x + w / 2, l / 2 - e / 2))
-    mode = os.environ.get("YAGI_MODE", "full")
+    mode = os.environ.get("YAGI_MODE", "coax")   # coax = the published board; full = old printed balun
     if mode != "full":                 # debug: driven element only
         top = [g for g in top if g.bounds[0] >= s1 - w / 2 - 1e-6 or g.bounds[2] <= s1 + ds / 2 + 1e-6]
         top = [g for g in top if not (g.bounds[0] > s1 + 1)]
@@ -235,7 +236,8 @@ def yagi(er, scale=1.0):
     mesh.AddLine("x", xl)
     mesh.AddLine("y", yl)
     mesh.AddLine("z", [-MARGIN, MARGIN, 0, H] + list(np.linspace(0, H, 4)))
-    for d, r in (("x", 2.0), ("y", 1.5), ("z", 5.0)):
+    yr = float(os.environ.get("YAGI_RES", "1.0"))   # mesh refinement factor (<1 = finer)
+    for d, r in (("x", 2.0 * yr), ("y", 1.5 * yr), ("z", 5.0 * yr)):
         clean_lines(mesh, d, 0.25)
         mesh.SmoothMeshLines(d, r, 1.4)
     # boresight +x: theta=90, phi=0
@@ -245,7 +247,10 @@ def yagi(er, scale=1.0):
 if __name__ == "__main__":
     which = sys.argv[1]
     er = float(sys.argv[2]) if len(sys.argv) > 2 else 4.4
-    sc = float(sys.argv[3]) if len(sys.argv) > 3 else 1.0
+    # default scale = the factor used on the published boards
+    sc = float(sys.argv[3]) if len(sys.argv) > 3 else (G.YAGI_FDTD if which == "yagi" else G.BQ_FDTD)
+    if which != "yagi":
+        os.environ.setdefault("FDTD_STANDOFF", "%g" % (G.DBQ_STANDOFF if which == "dbiquad" else G.BQ_STANDOFF))
     r = {"biquad": lambda: biquad(1, er, sc), "dbiquad": lambda: biquad(2, er, sc), "yagi": lambda: yagi(er, sc)}[which]()
     band = (r["f"] >= 2.40e9) & (r["f"] <= 2.4835e9)
     i0 = int(np.argmin(r["s11"]))
