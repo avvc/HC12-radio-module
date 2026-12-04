@@ -64,6 +64,16 @@ def poly_lines(geom, step):
     return a, b
 
 
+def clean_lines(mesh, d, min_gap):
+    """Merge mesh lines closer than min_gap (tiny cells would shrink the FDTD time step)."""
+    ls = np.sort(np.array(mesh.GetLines(d)))
+    keep = [ls[0]]
+    for v in ls[1:]:
+        if v - keep[-1] >= min_gap:
+            keep.append(v)
+    mesh.SetLines(d, keep)
+
+
 def finish(fdtd, csx, mesh, port, name, res_fine, boresight):
     res = C0 / (F0 + FC) / 1e-3 / 20
     mesh.SmoothMeshLines("all", res, 1.4)
@@ -168,23 +178,38 @@ def yagi(er, scale=1.0):
     bot.append(box(s1 - w / 2, 0, s1 + w / 2, ls[1] / 2 - e / 2))                    # DE bottom arm (+y)
     for x, l in zip(xs[2:], ls[2:]):
         top.append(box(x - w / 2, -(l / 2 - e / 2), x + w / 2, l / 2 - e / 2))
+    mode = os.environ.get("YAGI_MODE", "full")
+    if mode != "full":                 # debug: driven element only
+        top = [g for g in top if g.bounds[0] >= s1 - w / 2 - 1e-6 or g.bounds[2] <= s1 + ds / 2 + 1e-6]
+        top = [g for g in top if not (g.bounds[0] > s1 + 1)]
+        bot = [g for g in bot if g.bounds[2] > 2]
+    if mode == "direct":               # dipole arms only, port across the arm gap
+        top = [box(s1 - w / 2, -(ls[1] / 2 - e / 2), s1 + w / 2, -0.5),
+               box(s1 - w / 2, 0.5, s1 + w / 2, ls[1] / 2 - e / 2)]
+        bot = []
     for g in top:
         cu.AddPolygon(np.array(g.exterior.coords[:-1]).T, "z", H, priority=10)
     for g in bot:
         cu.AddPolygon(np.array(g.exterior.coords[:-1]).T, "z", 0, priority=10)
-    port = fdtd.AddLumpedPort(1, 50, [x_rear + 0.5, -ms / 2, 0], [x_rear + 1.5, ms / 2, H], "z", 1.0, priority=20)
+    if mode == "direct":
+        port = fdtd.AddLumpedPort(1, 50, [s1 - w / 2, -0.5, H], [s1 + w / 2, 0.5, H], "y", 1.0, priority=20)
+    else:
+        port = fdtd.AddLumpedPort(1, 50, [x_rear + 0.5, -ms / 2, 0], [x_rear + 1.5, ms / 2, H], "z", 1.0, priority=20)
     # mesh: element edges (thirds rule-ish), feed, board
     xl = [x_rear - MARGIN, x_end + MARGIN, x_rear, x_end, x_rear + 0.5, x_rear + 1.5, xt0, xt1, s1 + ds / 2]
     for x in xs:
-        xl += [x - w / 2 - 0.5, x - w / 2 + 0.5, x + w / 2 - 0.5, x + w / 2 + 0.5]
+        xl += [x - w / 2, x + w / 2, x]
     yl = [-30 - MARGIN, 30 + MARGIN, -ms / 2, ms / 2, -ds / 2, ds / 2, -sp + 0.5, sp - 0.5, 0]
     for l in ls:
         yl += [-(l / 2 - e / 2), l / 2 - e / 2]
+    if mode == "direct":
+        yl += [-0.5, 0.5]
     mesh.AddLine("x", xl)
-    mesh.AddLine("x", np.arange(x_rear, x_end, 2.0))
     mesh.AddLine("y", yl)
-    mesh.AddLine("y", np.arange(-32, 32, 1.5))
     mesh.AddLine("z", [-MARGIN, MARGIN, 0, H] + list(np.linspace(0, H, 4)))
+    for d, r in (("x", 2.0), ("y", 1.5), ("z", 5.0)):
+        clean_lines(mesh, d, 0.25)
+        mesh.SmoothMeshLines(d, r, 1.4)
     # boresight +x: theta=90, phi=0
     return finish(fdtd, csx, mesh, port, f"yagi_{er}_{scale}", 1.0, (90, 0))
 
