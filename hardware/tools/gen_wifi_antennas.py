@@ -29,6 +29,10 @@ ORG = (100.0, 100.0)   # board origin in the KiCad sheet
 YAGI_NEC = dict(lr=59.39, ld=57.82, s1=25.52, s2=12.40, l1=51.90, lN=46.00, sd=29.73, nel=10)
 BQ_SIDE_NEC = 30.3     # biquad square side (centre line)
 DBQ_SIDE_NEC = 30.6
+# --- openEMS (FDTD, FR4 modelled) corrections: FR4_K alone under-estimates the shortening ---
+BQ_FDTD = 0.91         # extra side-length factor, verified: S11 < -16 dB 2400-2484 MHz
+BQ_STANDOFF = 15.0     # biquad: nylon standoff, reflector board top -> radiator board bottom (mm)
+DBQ_STANDOFF = 10.0    # double biquad
 MS_W = 2.8             # 50 ohm microstrip, 1.53 mm FR4 (er 4.5)
 DSPSL_W = 3.8          # 50 ohm double-sided parallel strip
 
@@ -310,7 +314,7 @@ def bq_paths(q, n, g=4.0):
 
 
 def radiator(name, q_nec, n, label):
-    q = round(q_nec * FR4_K, 2)
+    q = round(q_nec * FR4_K * BQ_FDTD, 2)
     D, paths = bq_paths(q, n)
     bd = Board(name)
     h = TRACE / 2
