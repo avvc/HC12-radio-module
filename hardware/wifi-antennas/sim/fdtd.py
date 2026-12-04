@@ -23,7 +23,7 @@ import gen_wifi_antennas as G  # noqa: E402
 F0, FC = 2.45e9, 0.55e9
 TAND = 0.02
 H = 1.6
-FREQ = np.linspace(2.30e9, 2.60e9, 61)
+FREQ = np.linspace(1.95e9, 2.95e9, 101)
 
 
 def setup(er):
@@ -78,11 +78,11 @@ def finish(fdtd, csx, mesh, port, name, res_fine, boresight):
     fb = [2.40e9, 2.442e9, 2.4835e9]
     theta, phi = boresight
     gains = []
-    for f in fb:
-        r = nf2ff.CalcNF2FF(path, f, [theta, 180 - theta], [phi], center=[0, 0, 0], verbose=0)
-        port.CalcPort(path, [f])
-        eff = r.Prad[0] / np.real(port.P_acc[0])
-        d0 = 4 * math.pi * r.P_rad[0][0, 0] / r.Prad[0]
+    r = nf2ff.CalcNF2FF(path, fb, [theta], [phi], center=[0, 0, 0], read_cached=False, verbose=0)
+    port.CalcPort(path, fb)
+    for k, f in enumerate(fb):
+        eff = r.Prad[k] / np.real(port.P_acc[k])
+        d0 = 4 * math.pi * r.P_rad[k][0, 0] / r.Prad[k]
         gains.append((f, 10 * math.log10(d0 * eff), 10 * math.log10(d0), eff))
     out["gain"] = gains
     return out
@@ -122,7 +122,7 @@ def biquad(n, er, scale=1.0):
     cu.AddBox([xr, -W / 2, -Hh / 2], [xr, W / 2, Hh / 2], priority=10)
     port = fdtd.AddLumpedPort(1, 50, [xs, -1.5, -2.0], [xs, 1.5, 2.0], "z", 1.0, priority=20)
     # mesh
-    m = 1.0 if n == 1 else 1.2
+    m = float(os.environ.get("FDTD_RES", "1.0" if n == 1 else "1.2"))
     ylines, zlines = poly_lines(copper, 0)
     mesh.AddLine("x", [-60, xr - H, xr, xs - H, xs, 75])
     mesh.AddLine("x", np.linspace(xs - H, xs, 4))
