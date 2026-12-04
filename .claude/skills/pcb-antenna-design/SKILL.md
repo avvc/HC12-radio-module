@@ -101,8 +101,17 @@ Branches: develop on the session branch, publish finished files to `main` throug
    cd hardware/wifi-antennas/sim
    FDTD_RES=0.6 FDTD_STANDOFF=14 python3 fdtd.py biquad 4.4 0.91   # which er scale
    ```
+   Defaults of `python3 fdtd.py <which> <er>` equal the published boards
+   (scale from `G.BQ_FDTD` / `G.YAGI_FDTD`, standoff 15 mm biquad / 10 mm double biquad).
    - env: `FDTD_RES` (biquad mesh mm), `FDTD_STANDOFF` (nylon standoff mm), `FDTD_MARGIN`
-     (air+PML, 100 mm — less makes PML overlap the Yagi), `YAGI_MODE=full|feedonly|direct`.
+     (air+PML, 100 mm — less makes PML overlap the Yagi), `YAGI_RES` (Yagi mesh factor,
+     0.6 = fine check, ~10 M cells, ~40 min), `YAGI_MODE=coax|direct|full|feedonly|qw`
+     (`coax` = published board; `full` = old printed balun; `qw` = rejected λ/4 transformer),
+     `YAGI_S1/S2/SD` spacing overrides.
+   - npz name `fdtd_{which}_{er}_{scale}_{standoff or 10}.npz`; scale is printed as a python
+     float (`0.9`, not `0.90`) — format with `float()` when loading in shell helpers.
+   - `fdtd_s11.py` plots the published three (er 4.2/4.4/4.7) into `../s11.png` and writes
+     `fdtd_results.csv` (committed; npz files are not).
    - output line `RESULT ...` + gains at 2400/2442/2484 MHz; `.npz` with f, s11, zin (gitignored).
    - Sweep scale first (resonance), then reflector spacing / feed (resistance). Biquad: larger
      standoff → higher R (10 mm: 30 Ω, 14 mm: 50 Ω, 18 mm: 75 Ω).
@@ -110,7 +119,10 @@ Branches: develop on the session branch, publish finished files to `main` throug
    - Pitfalls fixed in fdtd.py: near-duplicate mesh lines collapse the time step
      (`clean_lines(min_gap=0.25)`); NF2FF must use `read_cached=False` when frequencies change;
      staircased 45° traces need h ≤ 0.6 mm.
-4. **Write the tuned numbers back** into the generator constants (the generator is the single
+4. **Acceptance:** S11 ≤ −10 dB over 2400–2484 MHz at er 4.4 on a mesh-converged run
+   (re-run one finer mesh — resonance moves *up* slightly with a finer mesh), then check
+   er 4.2 and 4.7 and publish the worst case honestly.
+5. **Write the tuned numbers back** into the generator constants (the generator is the single
    source of truth for both KiCad and FDTD), regenerate, re-run FDTD on the regenerated geometry.
 
 ## 4. KiCad 7 python API pitfalls (pcbnew)
@@ -133,10 +145,24 @@ Branches: develop on the session branch, publish finished files to `main` throug
 - Biquad / double biquad: copper on the front face of the radiator, nylon standoffs to the
   reflector board, coax through the plated hole in the reflector (shield → reflector ring and
   SHIELD pad, centre → CORE pad).
-- Yagi: microstrip → tapered-ground balun → 50 Ω parallel-strip (DSPSL) → driven element with
-  arms on opposite layers; reflector on the bottom layer tied to ground at its centre.
-  The NEC2 design (ideal centre source) did **not** survive FDTD: the printed feed must be part
-  of the optimisation.
+- Biquad (published): side 25.51 mm (NEC × 0.925 × `BQ_FDTD`=0.91), standoff **15 mm**
+  → S11 ≤ −15.4 dB (er 4.4), −16.0 / −14.6 dB (er 4.2 / 4.7), 9.6–9.8 dBi, eff ~97 %.
+- Double biquad: side 25.76 mm, standoff **10 mm** → ≤ −16.1 dB, −16.7 / −15.4 dB, 11.0–11.4 dBi.
+- Yagi 10 el. (published): coax (RG316) soldered **directly** across a 1 mm gap at the driven
+  element (SHIELD / CORE pads), shield runs back along the boom on the top layer (symmetry
+  plane → FDTD with the shield modelled: −0.1…−0.2 dB only), cable-tie holes; reflector on
+  B.Cu, **floating**. Spacings R→DE 32 mm, DE→D1 18 mm, directors as NEC, lengths
+  NEC × 0.925 × `YAGI_FDTD`=0.89. Board 284 × 53 mm. Fine mesh: S11 ≤ −12.1 dB, 12.2–12.9 dBi;
+  er 4.2: −11.7 dB; er 4.7: −9.9 dB at 2484 MHz.
+- Yagi lessons (do not repeat):
+  - The printed microstrip → tapered-ground → DSPSL balun with the reflector tied to ground
+    made a common-mode resonance (ground + reflector + one DE arm): SWR ~3 whatever was tuned.
+  - A λ/4 DSPSL transformer to lift the low DE resistance (10-el. Yagi DE R ≈ 25–35 Ω) was too
+    narrowband (≤ −7 dB in band) — rejected; instead DE spacings were tuned so R ≈ 30–35 Ω,
+    which already gives ≤ −12 dB.
+  - An early "direct" FDTD mode accidentally filtered out the parasitic elements and simulated a
+    lone dipole — always print/inspect the element list (count!) before trusting a result.
+  - The NEC2 design (ideal centre source) does **not** survive FDTD; the feed must be modelled.
 
 ## 6. Reporting to the user
 

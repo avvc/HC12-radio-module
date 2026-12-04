@@ -19,7 +19,7 @@ def main(dest):
     shutil.copy(os.path.join(rel, "README.md"), dest)
     shutil.copy(os.path.join(SRC, "s11.png"), dest)
     shutil.copytree(os.path.join(SRC, "sim"), os.path.join(dest, "sim"),
-                    ignore=shutil.ignore_patterns("__pycache__", "*.npy"))
+                    ignore=shutil.ignore_patterns("__pycache__", "*.npy", "*.npz"))
     for folder, (boards, extra) in LAYOUT.items():
         d = os.path.join(dest, folder)
         for sub in ("JLCPCB", "kicad", "images"):
