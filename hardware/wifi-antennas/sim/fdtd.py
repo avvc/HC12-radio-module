@@ -186,15 +186,21 @@ def yagi(er, scale=1.0):
         top = [g for g in top if g.bounds[0] >= s1 - w / 2 - 1e-6 or g.bounds[2] <= s1 + ds / 2 + 1e-6]
         top = [g for g in top if not (g.bounds[0] > s1 + 1)]
         bot = [g for g in bot if g.bounds[2] > 2]
-    if mode == "direct":               # dipole arms only, port across the arm gap
+    if mode in ("direct", "coax"):     # dipole arms only, port across the arm gap
         top = [box(s1 - w / 2, -(ls[1] / 2 - e / 2), s1 + w / 2, -0.5),
                box(s1 - w / 2, 0.5, s1 + w / 2, ls[1] / 2 - e / 2)]
-        bot = []
+        for x, l in zip(xs[2:], ls[2:]):
+            top.append(box(x - w / 2, -(l / 2 - e / 2), x + w / 2, l / 2 - e / 2))
+        bot = [box(-w / 2, -(ls[0] / 2 - e / 2), w / 2, ls[0] / 2 - e / 2)]   # floating reflector
+    if mode == "coax":                 # RG316 shield (2.5 mm) lying on the board along the boom, soldered to the -y arm
+        rc = 1.25
+        cu.AddCylinder([s1 - w / 2, -1.5, H + rc], [x_rear - MARGIN, -1.5, H + rc], rc, priority=10)
+        cu.AddBox([s1 - w / 2, -1.5 - rc, H], [s1 + w / 2, -0.5, H + rc], priority=10)    # solder joint to the arm
     for g in top:
         cu.AddPolygon(np.array(g.exterior.coords[:-1]).T, "z", H, priority=10)
     for g in bot:
         cu.AddPolygon(np.array(g.exterior.coords[:-1]).T, "z", 0, priority=10)
-    if mode == "direct":
+    if mode in ("direct", "coax"):
         port = fdtd.AddLumpedPort(1, 50, [s1 - w / 2, -0.5, H], [s1 + w / 2, 0.5, H], "y", 1.0, priority=20)
     else:
         port = fdtd.AddLumpedPort(1, 50, [xf + 0.5, -ms / 2, 0], [xf + 1.5, ms / 2, H], "z", 1.0, priority=20)
@@ -205,8 +211,8 @@ def yagi(er, scale=1.0):
     yl = [-30 - MARGIN, 30 + MARGIN, -ms / 2, ms / 2, -ds / 2, ds / 2, -sp + 0.5, sp - 0.5, 0]
     for l in ls:
         yl += [-(l / 2 - e / 2), l / 2 - e / 2]
-    if mode == "direct":
-        yl += [-0.5, 0.5]
+    if mode in ("direct", "coax"):
+        yl += [-0.5, 0.5, -1.5 - 1.25, -1.5 + 1.25]
     mesh.AddLine("x", xl)
     mesh.AddLine("y", yl)
     mesh.AddLine("z", [-MARGIN, MARGIN, 0, H] + list(np.linspace(0, H, 4)))
