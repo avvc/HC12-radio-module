@@ -196,6 +196,16 @@ def yagi(er, scale=1.0):
         for x, l in zip(xs[2:], ls[2:]):
             top.append(box(x - w / 2, -(l / 2 - e / 2), x + w / 2, l / 2 - e / 2))
         bot = [box(-w / 2, -(ls[0] / 2 - e / 2), w / 2, ls[0] / 2 - e / 2)]   # floating reflector
+    if mode == "qw":                   # coax -> lambda/4 parallel-strip transformer -> DE (arms on opposite layers)
+        lq = float(os.environ.get("YAGI_QW_L", getattr(G, "YAGI_QW_L", 16.0)))
+        xf = s1 - lq
+        top = [box(xf, -ds / 2, s1 + ds / 2, ds / 2), box(s1 - w / 2, -(ls[1] / 2 - e / 2), s1 + w / 2, 0)]
+        bot = [box(xf, -ds / 2, s1 + ds / 2, ds / 2), box(s1 - w / 2, 0, s1 + w / 2, ls[1] / 2 - e / 2),
+               box(-w / 2, -(ls[0] / 2 - e / 2), w / 2, ls[0] / 2 - e / 2)]
+        for x, l in zip(xs[2:], ls[2:]):
+            top.append(box(x - w / 2, -(l / 2 - e / 2), x + w / 2, l / 2 - e / 2))
+        rc = 1.25                      # RG316 shield under the board, soldered to the bottom strip
+        cu.AddCylinder([xf + 1.5, 0, -rc], [x_rear - MARGIN, 0, -rc], rc, priority=10)
     if mode == "coax":                 # RG316 shield (2.5 mm) lying on the board along the boom, soldered to the -y arm
         rc = 1.25
         cu.AddCylinder([s1 - w / 2, -1.5, H + rc], [x_rear - MARGIN, -1.5, H + rc], rc, priority=10)
@@ -206,6 +216,8 @@ def yagi(er, scale=1.0):
         cu.AddPolygon(np.array(g.exterior.coords[:-1]).T, "z", 0, priority=10)
     if mode in ("direct", "coax"):
         port = fdtd.AddLumpedPort(1, 50, [s1 - w / 2, -0.5, H], [s1 + w / 2, 0.5, H], "y", 1.0, priority=20)
+    elif mode == "qw":
+        port = fdtd.AddLumpedPort(1, 50, [xf, -1.0, 0], [xf + 1.0, 1.0, H], "z", 1.0, priority=20)
     else:
         port = fdtd.AddLumpedPort(1, 50, [xf + 0.5, -ms / 2, 0], [xf + 1.5, ms / 2, H], "z", 1.0, priority=20)
     # mesh: element edges (thirds rule-ish), feed, board
@@ -217,6 +229,9 @@ def yagi(er, scale=1.0):
         yl += [-(l / 2 - e / 2), l / 2 - e / 2]
     if mode in ("direct", "coax"):
         yl += [-0.5, 0.5, -1.5 - 1.25, -1.5 + 1.25]
+    if mode == "qw":
+        xl += [xf, xf + 1.0]
+        yl += [-1.0, 1.0, -1.25, 1.25]
     mesh.AddLine("x", xl)
     mesh.AddLine("y", yl)
     mesh.AddLine("z", [-MARGIN, MARGIN, 0, H] + list(np.linspace(0, H, 4)))
