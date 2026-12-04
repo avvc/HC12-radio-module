@@ -94,7 +94,7 @@ def biquad(n, er, scale=1.0):
     D, paths = G.bq_paths(q, n)
     W, Hh = (120.0, 120.0) if n == 1 else (235.0, 130.0)
     xr = 0.0                       # reflector copper (front face)
-    xs = 10.0 + H                  # radiator copper (front face of radiator board)
+    xs = float(os.environ.get("FDTD_STANDOFF", "10")) + H   # radiator copper (front face of radiator board)
     fdtd, csx, mesh, fr4, air, cu = setup(er)
     # KiCad (kx, ky down) -> model (y = kx, z = -ky); boresight +x
     tr = lambda p: (p[0], -p[1])
@@ -130,7 +130,7 @@ def biquad(n, er, scale=1.0):
     mesh.AddLine("z", [-Hh / 2 - 60, Hh / 2 + 60] + list(np.arange(-Hh / 2 + 2, Hh / 2, m)))
     mesh.AddLine("y", [-W / 2, W / 2, -1.5, 1.5])
     mesh.AddLine("z", [-Hh / 2, Hh / 2, -2, 2, -5, 5])
-    return finish(fdtd, csx, mesh, port, f"bq{n}_{er}_{scale}", m, (90, 0))
+    return finish(fdtd, csx, mesh, port, f"bq{n}_{er}_{scale}_{xs}", m, (90, 0))
 
 
 # ---------------------------------------------------------------- yagi
@@ -199,5 +199,5 @@ if __name__ == "__main__":
           f"min {r['s11'][i0]:.1f} dB @ {r['f'][i0] / 1e6:.0f} MHz")
     for f, g, d, e in r["gain"]:
         print(f"  {f / 1e6:.0f} MHz: gain {g:.2f} dBi (directivity {d:.2f}, efficiency {e * 100:.0f}%)")
-    np.savez(os.path.join(os.path.dirname(os.path.abspath(__file__)), f"fdtd_{which}_{er}_{sc}.npz"),
+    np.savez(os.path.join(os.path.dirname(os.path.abspath(__file__)), f"fdtd_{which}_{er}_{sc}_{os.environ.get('FDTD_STANDOFF', '10')}.npz"),
              f=r["f"], s11=r["s11"], zin=r["zin"])
