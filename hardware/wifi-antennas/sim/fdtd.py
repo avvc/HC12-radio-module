@@ -152,8 +152,10 @@ def yagi(er, scale=1.0):
     ls = [p["lr"], p["ld"]] + [p["l1"] + (p["lN"] - p["l1"]) * k / (nd - 1) for k in range(nd)]
     ls = [l * G.FR4_K * scale for l in ls]
     x_rear, x_end, sp, s1 = -18.0, xs[-1] + 8.0, 6.0, p["s1"]
-    xt0, xt1 = 4.0, s1 - 6.0
-    w, ms, ds = G.TRACE, G.MS_W, G.DSPSL_W
+    xt0 = float(os.environ.get("YAGI_XT0", G.YAGI_XT0))
+    xt1 = s1 - float(os.environ.get("YAGI_XT1_BACK", G.YAGI_XT1_BACK))
+    ds = float(os.environ.get("YAGI_DSPSL_W", G.DSPSL_W))
+    w, ms = G.TRACE, G.MS_W
     fdtd, csx, mesh, fr4, air, cu = setup(er)
     # board in the xy plane: FR4 z in [0, H]; top copper z=H, bottom copper z=0
     shapes = [box(x_rear, -sp, x_end, sp), box(x_rear, -15, -6, 15)]

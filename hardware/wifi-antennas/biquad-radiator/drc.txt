@@ -1,19 +1,19 @@
 ** Drc report for  **
-** Created on 2026-12-04 09:54:33 **
+** Created on 2026-12-04 13:47:58 **
 
 ** Found 6 DRC violations **
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
-    @(119.8202 mm, 125.8202 mm): Footprint H5
+    @(118.0383 mm, 124.0383 mm): Footprint H5
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
-    @(119.8202 mm, 74.1798 mm): Footprint H4
+    @(118.0383 mm, 75.9617 mm): Footprint H4
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
-    @(80.1798 mm, 125.8202 mm): Footprint H3
+    @(81.9617 mm, 124.0383 mm): Footprint H3
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
-    @(80.1798 mm, 74.1798 mm): Footprint H2
+    @(81.9617 mm, 75.9617 mm): Footprint H2
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
     @(100.0000 mm, 100.0000 mm): Footprint H1

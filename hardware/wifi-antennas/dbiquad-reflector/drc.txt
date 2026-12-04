@@ -1,5 +1,5 @@
 ** Drc report for  **
-** Created on 2026-12-04 09:54:42 **
+** Created on 2026-12-04 13:48:08 **
 
 ** Found 13 DRC violations **
 [lib_footprint_issues]: The current configuration does not include the library ''.
@@ -16,28 +16,28 @@
     @(-10.5000 mm, 42.0000 mm): Footprint H10
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
-    @(160.0546 mm, 126.0182 mm): Footprint H9
+    @(154.6452 mm, 124.2151 mm): Footprint H9
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
-    @(160.0546 mm, 73.9818 mm): Footprint H8
+    @(154.6452 mm, 75.7849 mm): Footprint H8
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
-    @(120.0182 mm, 126.0182 mm): Footprint H7
+    @(118.2151 mm, 124.2151 mm): Footprint H7
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
-    @(120.0182 mm, 73.9818 mm): Footprint H6
+    @(118.2151 mm, 75.7849 mm): Footprint H6
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
-    @(39.9454 mm, 126.0182 mm): Footprint H5
+    @(45.3548 mm, 124.2151 mm): Footprint H5
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
-    @(39.9454 mm, 73.9818 mm): Footprint H4
+    @(45.3548 mm, 75.7849 mm): Footprint H4
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
-    @(79.9818 mm, 126.0182 mm): Footprint H3
+    @(81.7849 mm, 124.2151 mm): Footprint H3
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
-    @(79.9818 mm, 73.9818 mm): Footprint H2
+    @(81.7849 mm, 75.7849 mm): Footprint H2
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
     @(100.0000 mm, 100.0000 mm): Footprint H1

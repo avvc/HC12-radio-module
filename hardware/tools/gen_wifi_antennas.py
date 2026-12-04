@@ -35,6 +35,9 @@ BQ_STANDOFF = 15.0     # biquad: nylon standoff, reflector board top -> radiator
 DBQ_STANDOFF = 10.0    # double biquad
 MS_W = 2.8             # 50 ohm microstrip, 1.53 mm FR4 (er 4.5)
 DSPSL_W = 3.8          # 50 ohm double-sided parallel strip
+YAGI_FDTD = 0.91       # extra element-length factor (openEMS, FR4 modelled)
+YAGI_XT0 = 4.0         # balun: ground taper start (x, mm; reflector at 0, rear edge at -18)
+YAGI_XT1_BACK = 6.0    # balun: taper ends this far before the driven element
 
 
 def V(x, y):
@@ -237,7 +240,7 @@ def yagi():
     nd = p["nel"] - 2
     xs = [0.0, p["s1"]] + [p["s1"] + p["s2"] + k * p["sd"] for k in range(nd)]
     ls = [p["lr"], p["ld"]] + [p["l1"] + (p["lN"] - p["l1"]) * k / (nd - 1) for k in range(nd)]
-    ls = [round(l * FR4_K, 2) for l in ls]
+    ls = [round(l * FR4_K * YAGI_FDTD, 2) for l in ls]
     x_rear, x_end = -18.0, xs[-1] + 8.0
     sp = 6.0                                    # spine half width
     s1 = p["s1"]
@@ -252,7 +255,7 @@ def yagi():
     # reflector (bottom, part of the feed ground = boom at its voltage null)
     bd.track((0, -(ls[0] / 2 - h)), (0, ls[0] / 2 - h), TRACE, pcbnew.B_Cu, "GND")
     # bottom ground: microstrip ground -> taper -> parallel strip
-    xt0, xt1 = 4.0, s1 - 6.0
+    xt0, xt1 = YAGI_XT0, s1 - YAGI_XT1_BACK
     bd.zone([(x_rear + 0.5, -sp + 0.5), (xt0, -sp + 0.5), (xt1, -DSPSL_W / 2), (s1 + DSPSL_W / 2, -DSPSL_W / 2),
              (s1 + DSPSL_W / 2, DSPSL_W / 2), (xt1, DSPSL_W / 2), (xt0, sp - 0.5), (x_rear + 0.5, sp - 0.5)],
             pcbnew.B_Cu, "GND")

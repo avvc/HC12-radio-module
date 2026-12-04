@@ -8,7 +8,7 @@ SRC = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 
 LAYOUT = {
     "Yagi-10el": (["yagi-10el"], ["yagi-10el/docs/pattern.png"]),
     "Biquad": (["biquad-radiator", "biquad-reflector"], ["biquad-radiator/docs/pattern.png", "biquad-assembly.png"]),
-    "Double-Biquad": (["dbiquad-radiator", "dbiquad-reflector"], ["dbiquad-radiator/docs/pattern.png", "biquad-assembly.png"]),
+    "Double-Biquad": (["dbiquad-radiator", "dbiquad-reflector"], ["dbiquad-radiator/docs/pattern.png", "dbiquad-assembly.png"]),
 }
 
 
