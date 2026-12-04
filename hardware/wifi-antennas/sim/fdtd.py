@@ -152,6 +152,7 @@ def yagi(er, scale=1.0):
     ls = [p["lr"], p["ld"]] + [p["l1"] + (p["lN"] - p["l1"]) * k / (nd - 1) for k in range(nd)]
     ls = [l * G.FR4_K * scale for l in ls]
     x_rear, x_end, sp, s1 = -18.0, xs[-1] + 8.0, 6.0, p["s1"]
+    xf = float(os.environ.get("YAGI_FEED_X", getattr(G, "YAGI_FEED_X", x_rear)))   # coax / port position
     xt0 = float(os.environ.get("YAGI_XT0", G.YAGI_XT0))
     xt1 = s1 - float(os.environ.get("YAGI_XT1_BACK", G.YAGI_XT1_BACK))
     ds = float(os.environ.get("YAGI_DSPSL_W", G.DSPSL_W))
@@ -165,14 +166,14 @@ def yagi(er, scale=1.0):
     add_poly2d(fr4, board, "z", 0, 1, length=H)
     top, bot = [], []
     # feed
-    top.append(box(x_rear + 0.5, -ms / 2, xt0, ms / 2))
+    top.append(box(xf + 0.5, -ms / 2, xt0, ms / 2))
     top.append(box(xt0, -ms / 2, xt1, ms / 2).union(
         __import__("shapely.geometry", fromlist=["Polygon"]).Polygon(
             [(xt0, -ms / 2), (xt1, -ds / 2), (xt1, ds / 2), (xt0, ms / 2)])))
     top.append(box(xt1, -ds / 2, s1 + ds / 2, ds / 2))
     from shapely.geometry import Polygon
-    bot.append(Polygon([(x_rear + 0.5, -sp + 0.5), (xt0, -sp + 0.5), (xt1, -ds / 2), (s1 + ds / 2, -ds / 2),
-                        (s1 + ds / 2, ds / 2), (xt1, ds / 2), (xt0, sp - 0.5), (x_rear + 0.5, sp - 0.5)]))
+    bot.append(Polygon([(xf + 0.5, -sp + 0.5), (xt0, -sp + 0.5), (xt1, -ds / 2), (s1 + ds / 2, -ds / 2),
+                        (s1 + ds / 2, ds / 2), (xt1, ds / 2), (xt0, sp - 0.5), (xf + 0.5, sp - 0.5)]))
     # elements (track with round caps ~ rectangle 0.6 mm shorter)
     e = 0.6
     bot.append(box(-w / 2, -(ls[0] / 2 - e / 2), w / 2, ls[0] / 2 - e / 2))          # reflector
@@ -196,9 +197,9 @@ def yagi(er, scale=1.0):
     if mode == "direct":
         port = fdtd.AddLumpedPort(1, 50, [s1 - w / 2, -0.5, H], [s1 + w / 2, 0.5, H], "y", 1.0, priority=20)
     else:
-        port = fdtd.AddLumpedPort(1, 50, [x_rear + 0.5, -ms / 2, 0], [x_rear + 1.5, ms / 2, H], "z", 1.0, priority=20)
+        port = fdtd.AddLumpedPort(1, 50, [xf + 0.5, -ms / 2, 0], [xf + 1.5, ms / 2, H], "z", 1.0, priority=20)
     # mesh: element edges (thirds rule-ish), feed, board
-    xl = [x_rear - MARGIN, x_end + MARGIN, x_rear, x_end, x_rear + 0.5, x_rear + 1.5, xt0, xt1, s1 + ds / 2]
+    xl = [x_rear - MARGIN, x_end + MARGIN, x_rear, x_end, xf + 0.5, xf + 1.5, xt0, xt1, s1 + ds / 2]
     for x in xs:
         xl += [x - w / 2, x + w / 2, x]
     yl = [-30 - MARGIN, 30 + MARGIN, -ms / 2, ms / 2, -ds / 2, ds / 2, -sp + 0.5, sp - 0.5, 0]
