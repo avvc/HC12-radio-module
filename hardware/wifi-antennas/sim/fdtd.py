@@ -23,6 +23,7 @@ import gen_wifi_antennas as G  # noqa: E402
 F0, FC = 2.45e9, 0.55e9
 TAND = 0.02
 H = 1.6
+MARGIN = float(os.environ.get("FDTD_MARGIN", "100"))  # air + PML around the structure, mm
 FREQ = np.linspace(1.95e9, 2.95e9, 101)
 
 
@@ -124,10 +125,10 @@ def biquad(n, er, scale=1.0):
     # mesh
     m = float(os.environ.get("FDTD_RES", "1.0" if n == 1 else "1.2"))
     ylines, zlines = poly_lines(copper, 0)
-    mesh.AddLine("x", [-60, xr - H, xr, xs - H, xs, 75])
+    mesh.AddLine("x", [-MARGIN, xr - H, xr, xs - H, xs, xs + MARGIN])
     mesh.AddLine("x", np.linspace(xs - H, xs, 4))
-    mesh.AddLine("y", [-W / 2 - 60, W / 2 + 60] + list(np.arange(-W / 2 + 2, W / 2, m)))
-    mesh.AddLine("z", [-Hh / 2 - 60, Hh / 2 + 60] + list(np.arange(-Hh / 2 + 2, Hh / 2, m)))
+    mesh.AddLine("y", [-W / 2 - MARGIN, W / 2 + MARGIN] + list(np.arange(-W / 2 + 2, W / 2, m)))
+    mesh.AddLine("z", [-Hh / 2 - MARGIN, Hh / 2 + MARGIN] + list(np.arange(-Hh / 2 + 2, Hh / 2, m)))
     mesh.AddLine("y", [-W / 2, W / 2, -1.5, 1.5])
     mesh.AddLine("z", [-Hh / 2, Hh / 2, -2, 2, -5, 5])
     return finish(fdtd, csx, mesh, port, f"bq{n}_{er}_{scale}_{xs}", m, (90, 0))
@@ -173,17 +174,17 @@ def yagi(er, scale=1.0):
         cu.AddPolygon(np.array(g.exterior.coords[:-1]).T, "z", 0, priority=10)
     port = fdtd.AddLumpedPort(1, 50, [x_rear + 0.5, -ms / 2, 0], [x_rear + 1.5, ms / 2, H], "z", 1.0, priority=20)
     # mesh: element edges (thirds rule-ish), feed, board
-    xl = [x_rear - 40, x_end + 45, x_rear, x_end, x_rear + 0.5, x_rear + 1.5, xt0, xt1, s1 + ds / 2]
+    xl = [x_rear - MARGIN, x_end + MARGIN, x_rear, x_end, x_rear + 0.5, x_rear + 1.5, xt0, xt1, s1 + ds / 2]
     for x in xs:
         xl += [x - w / 2 - 0.5, x - w / 2 + 0.5, x + w / 2 - 0.5, x + w / 2 + 0.5]
-    yl = [-75, 75, -ms / 2, ms / 2, -ds / 2, ds / 2, -sp + 0.5, sp - 0.5, 0]
+    yl = [-30 - MARGIN, 30 + MARGIN, -ms / 2, ms / 2, -ds / 2, ds / 2, -sp + 0.5, sp - 0.5, 0]
     for l in ls:
         yl += [-(l / 2 - e / 2), l / 2 - e / 2]
     mesh.AddLine("x", xl)
     mesh.AddLine("x", np.arange(x_rear, x_end, 2.0))
     mesh.AddLine("y", yl)
     mesh.AddLine("y", np.arange(-32, 32, 1.5))
-    mesh.AddLine("z", [-45, 45, 0, H] + list(np.linspace(0, H, 4)))
+    mesh.AddLine("z", [-MARGIN, MARGIN, 0, H] + list(np.linspace(0, H, 4)))
     # boresight +x: theta=90, phi=0
     return finish(fdtd, csx, mesh, port, f"yagi_{er}_{scale}", 1.0, (90, 0))
 
