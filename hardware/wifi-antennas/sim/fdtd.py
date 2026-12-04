@@ -146,7 +146,11 @@ def biquad(n, er, scale=1.0):
 
 # ---------------------------------------------------------------- yagi
 def yagi(er, scale=1.0):
-    p = G.YAGI_NEC
+    p = dict(G.YAGI_NEC)
+    p.update(getattr(G, "YAGI_FDTD_GEOM", {}))
+    for k in ("s1", "s2", "sd"):                       # spacing overrides for tuning (mm)
+        if os.environ.get("YAGI_" + k.upper()):
+            p[k] = float(os.environ["YAGI_" + k.upper()])
     nd = p["nel"] - 2
     xs = [0.0, p["s1"]] + [p["s1"] + p["s2"] + k * p["sd"] for k in range(nd)]
     ls = [p["lr"], p["ld"]] + [p["l1"] + (p["lN"] - p["l1"]) * k / (nd - 1) for k in range(nd)]
