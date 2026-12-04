@@ -1,0 +1,34 @@
+** Drc report for  **
+** Created on 2026-12-04 09:54:30 **
+
+** Found 8 DRC violations **
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(301.4350 mm, 100.0000 mm): Footprint H4
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(212.2450 mm, 100.0000 mm): Footprint H3
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(88.5000 mm, 111.0000 mm): Footprint H2
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(88.5000 mm, 89.0000 mm): Footprint H1
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(82.0000 mm, 100.0000 mm): Footprint J1
+[track_dangling]: Track has unconnected end
+    Local override; Severity: warning
+    @(125.5200 mm, 100.0000 mm): Track [GND] on B.Cu, length 25.2400 mm
+[track_dangling]: Track has unconnected end
+    Local override; Severity: warning
+    @(125.5200 mm, 100.0000 mm): Track [RF] on F.Cu, length 25.2400 mm
+[track_dangling]: Track has unconnected end
+    Local override; Severity: warning
+    @(100.0000 mm, 74.0300 mm): Track [GND] on B.Cu, length 51.9400 mm
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **
