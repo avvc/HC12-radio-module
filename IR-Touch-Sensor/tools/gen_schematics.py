@@ -33,7 +33,7 @@ DATE = "2026-12-05"
 BUS = {
     1: "GND", 2: "+5V", 3: "GND", 4: "ANA", 5: "GND", 6: "S0", 7: "S1", 8: "S2",
     9: "R_CLK", 10: "R_DAT", 11: "~{E_OE}", 12: "E_LAT", 13: "E_CLK", 14: "E_DAT",
-    15: "+3V3", 16: "GND",
+    15: "+5V", 16: "GND",
 }
 
 R0603 = "Resistor_SMD:R_0603_1608Metric"
@@ -187,9 +187,26 @@ def segment(pitch):
         s.part("Device", "R_Small", f"R{11 + i}", "10k", R0603, x + 10.16, 147.32,
                {"1": f"SIG{i + 1}", "2": "GND"}, text_side="r", props=(("Variant", "R"),))
 
+    # local 3.3 V regulator (each board makes its own logic supply) ------------
+    s.part("Regulator_Linear", "XC6206PxxxMR", "U4", "XC6206P332MR", "Package_TO_SOT_SMD:SOT-23-3",
+           358.14, 101.6, {"3": "+5V", "2": "+3V3", "1": "GND"},
+           ds="https://www.torexsemi.com/file/xc6206/XC6206.pdf")
+    s.part("Device", "C_Small", "C6", "1u", C0603, 342.9, 116.84, {"1": "+5V", "2": "GND"},
+           text_side="r")
+    s.part("Device", "C_Small", "C7", "1u", C0603, 373.38, 116.84, {"1": "+3V3", "2": "GND"},
+           text_side="r")
+    s.text("U4: +5V -> +3V3 for this board only (TLC5916 ~16-22 mA,\n"
+           "or 74HC4051 + 74LVC1G79 + receivers). No 3.3 V on the FFC.", 337.82, 132.08, 1.27)
+
+    # optional 5 V injection pads (large frames: feed +5V every ~1 m) ----------
+    s.part("Connector", "TestPoint", "TP1", "+5V_INJ", "TestPoint:TestPoint_Pad_2.0x2.0mm",
+           345.44, 152.4, {"1": "+5V"})
+    s.part("Connector", "TestPoint", "TP2", "GND_INJ", "TestPoint:TestPoint_Pad_2.0x2.0mm",
+           365.76, 152.4, {"1": "GND"})
+    s.text("TP1/TP2: solder pads for extra 5 V feed wires (big TVs).", 337.82, 165.1, 1.27)
+
     # power flags ---------------------------------------------------------------
     s.pwr_flag("+5V", 355.6, 55.88)
-    s.pwr_flag("+3V3", 368.3, 55.88)
     s.pwr_flag("GND", 381.0, 55.88)
 
     # notes ---------------------------------------------------------------------
@@ -197,8 +214,9 @@ def segment(pitch):
     s.text("One PCB, two assembly variants. Every position (OP1..OP8) is the same footprint:\n"
            "  E = emitter board  : OPn = VSMB2943SLX01 (pin1 anode -> VPOS=+5V, pin2 cathode -> TLC5916 OUTn)\n"
            "  R = receiver board : OPn = VEMT2023SLX01 (pin1 collector -> VPOS=+3V3, pin2 emitter -> SIGn -> 10k -> GND)\n"
-           "Populate:  E: U1, R1, R2, R5, C1-C3, OP1-8 = VSMB2943SLX01\n"
-           "           R: U2, U3, R3, R4, R11-R18, C1-C5, OP1-8 = VEMT2023SLX01   (U1 not fitted)",
+           "Populate:  E: U1, R1, R2, R5, U4, C1-C3, C6, C7, OP1-8 = VSMB2943SLX01\n"
+           "           R: U2, U3, R3, R4, R11-R18, U4, C1-C7, OP1-8 = VEMT2023SLX01   (U1 not fitted)\n"
+           "Power: only +5V comes over the FFC (conductors 2 and 15); U4 makes the local +3V3.",
            15.24, 22.86, 1.5)
     s.text("CHAINS:\n"
            "  E chain: E_DAT_IN -> TLC5916 shift reg -> E_DAT_OUT (R4 bypass on R boards). One LED on at a time,\n"
@@ -233,7 +251,8 @@ def controller():
         pico[str(p)] = "GND"
     pico.update({"4": "GP2_ECLK", "5": "GP3_EDAT", "6": "GP4_ELAT", "7": "GP5_EOE",
                  "9": "GP6_RCLK", "10": "GP7_RDAT", "11": "GP8_S0", "12": "GP9_S1",
-                 "14": "GP10_S2", "31": "ADC0", "32": "V5_MON", "40": "VBUS", "30": "RUN"})
+                 "14": "GP10_S2", "31": "ADC0", "32": "V5_MON", "40": "VBUS", "30": "RUN",
+                 "36": "+3V3"})
     s.part("ir_touch", "RPi_Pico2", "U1", "Raspberry Pi Pico 2", PICO_FP, 76.2, 104.14, pico,
            custom=LIB, ds="https://datasheets.raspberrypi.com/pico/pico-2-datasheet.pdf")
 
@@ -268,24 +287,25 @@ def controller():
     s.part("Device", "R_Small", "R14", "10k", R0603, 220.98, 137.16, {"1": "V5_MON", "2": "GND"},
            text_side="r")
 
-    # power: VBUS -> polyfuse -> +5V chain ; LDO -> +3V3 chain
-    s.part("Device", "Polyfuse_Small", "F1", "0.5A hold", "Fuse:Fuse_1206_3216Metric", 254.0, 63.5,
-           {"1": "VBUS", "2": "+5V"}, text_side="r")
-    s.part("Device", "C_Small", "C1", "47u 10V", C1206, 269.24, 76.2, {"1": "+5V", "2": "GND"},
+    # power: USB (VBUS) or external 5 V, each through a polyfuse and a Schottky diode
+    s.part("Device", "Polyfuse_Small", "F1", "0.5A hold", "Fuse:Fuse_1206_3216Metric", 241.3, 63.5,
+           {"1": "VBUS", "2": "VBUS_F"}, text_side="r")
+    s.part("Device", "D_Schottky_Small", "D1", "SS34", "Diode_SMD:D_SMA", 254.0, 76.2,
+           {"2": "VBUS_F", "1": "+5V"})
+    s.part("Connector", "Screw_Terminal_01x02", "J3", "5V_EXT",
+           "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",
+           228.6, 101.6, {"1": "VEXT", "2": "GND"})
+    s.part("Device", "Polyfuse_Small", "F2", "2A hold", "Fuse:Fuse_1812_4532Metric", 241.3, 101.6,
+           {"1": "VEXT", "2": "VEXT_F"}, text_side="r")
+    s.part("Device", "D_Schottky_Small", "D2", "SS34", "Diode_SMD:D_SMA", 254.0, 114.3,
+           {"2": "VEXT_F", "1": "+5V"})
+    s.part("Device", "C_Small", "C1", "47u 10V", C1206, 276.86, 88.9, {"1": "+5V", "2": "GND"},
            text_side="r")
-    s.part("Device", "C_Small", "C2", "100n", C0603, 281.94, 76.2, {"1": "+5V", "2": "GND"},
+    s.part("Device", "C_Small", "C2", "100n", C0603, 289.56, 88.9, {"1": "+5V", "2": "GND"},
            text_side="r")
-    s.part("Regulator_Linear", "AP2112K-3.3", "U3", "AP2112K-3.3TRG1", SOT235, 304.8, 104.14,
-           {"1": "+5V", "3": "+5V", "2": "GND", "4": "NC", "5": "+3V3"},
-           ds="https://www.diodes.com/assets/Datasheets/AP2112.pdf")
-    s.part("Device", "C_Small", "C3", "1u", C0603, 284.48, 116.84, {"1": "+5V", "2": "GND"},
-           text_side="r")
-    s.part("Device", "C_Small", "C4", "4u7", C0805, 325.12, 116.84, {"1": "+3V3", "2": "GND"},
-           text_side="r")
-    s.part("Device", "C_Small", "C7", "100n", C0603, 337.82, 116.84, {"1": "+3V3", "2": "GND"},
-           text_side="r")
-    s.text("+3V3 here = chain logic + receivers (separate from the Pico's own 3V3).\n"
-           "AP2112K: 600 mA, enough for an 85\" frame (~75 TLC5916 + receivers).", 284.48, 132.08, 1.27)
+    s.text("+5V chain = USB (17\"-32\", <=0.5 A) OR external 5 V / 3 A on J3 (big TVs),\n"
+           "both may be connected (D1/D2). +3V3 here = Pico 3V3_OUT (buffer + pull-up only);\n"
+           "every segment makes its own 3.3 V, so no 3.3 V travels on the FFC.", 228.6, 127.0, 1.27)
 
     # reset button
     s.part("Switch", "SW_Push", "SW1", "RESET", "Button_Switch_SMD:SW_SPST_EVQP0", 132.08, 165.1,
@@ -307,7 +327,6 @@ def controller():
 
     s.pwr_flag("+5V", 355.6, 55.88)
     s.pwr_flag("GND", 368.3, 55.88)
-    s.pwr_flag("+3V3", 381.0, 55.88)   # LDO output already drives it; flag is harmless
 
     s.text("IR TOUCH FRAME - CONTROLLER, rev A", 15.24, 15.24, 3, True)
     s.text("Raspberry Pi Pico 2 (RP2350): PIO shifts the chains, ADC0 samples the receivers,\n"

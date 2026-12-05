@@ -70,7 +70,7 @@ def main():
     for p in PROJECTS:
         comps, nets = netlist(p)
         check(p, nets)
-        real = [(r, c) for r, c in comps.items() if not r.startswith(("#", "H"))]
+        real = [(r, c) for r, c in comps.items() if not r.startswith(("#", "H", "TP"))]
         if p.startswith("segment"):
             for var in ("E", "R"):
                 rows = []
