@@ -1,7 +1,15 @@
 ** Drc report for controller.kicad_pcb **
-** Created on 2026-12-05T22:31:02+0400 **
+** Created on 2026-12-06T00:52:27+0400 **
 
-** Found 5 DRC violations **
+** Found 7 DRC violations **
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(140.0000 mm, 148.4000 mm): PCB text 'IR TOUCH CONTROLLER rev A   E [ ]  R [ ]' on B.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(159.5000 mm, 124.0000 mm): PCB text 'Pico 2 W
+ANTENNA
+keep-out' on F.Silkscreen
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
     @(152.1200 mm, 134.6200 mm): Segment of U1 on F.Silkscreen

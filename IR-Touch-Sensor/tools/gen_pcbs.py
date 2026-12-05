@@ -139,11 +139,13 @@ def controller_layout():
                "R13": (24.0, 8.0, 90), "R14": (27.0, 8.0, 90), "SW1": (33.0, 7.0, 0),
                "R11": (38.5, 8.0, 90), "U2": (43.0, 8.0, 0), "R12": (47.5, 8.0, 90),
                "C6": (50.0, 8.0, 90), "C5": (43.0, 4.0, 0),
-               "J1": (62.0, 4.9, 180), "J2": (75.1, 38.0, 90),
-               "C1": (58.0, 16.0, 90), "C2": (58.0, 21.0, 90),
+               "J1": (66.0, 45.1, 0),
+               "C1": (59.5, 11.0, 90), "C2": (62.0, 11.0, 90),
                "J3": (72.0, 22.0, 0), "F2": (64.0, 20.0, 90), "D2": (64.0, 28.0, 90),
-               "H1": (3.5, 3.5, 0), "H2": (76.5, 3.5, 0), "H3": (3.5, 46.5, 0), "H4": (60.0, 46.5, 0)})
-    keep = [("pico", cx - 25.5, cy - 8.0, cx + 25.5, cy + 8.0)]
+               "H1": (3.5, 3.5, 0), "H2": (76.5, 3.5, 0), "H3": (3.5, 46.5, 0), "H4": (45.0, 46.5, 0)})
+    keep = [("pico", cx - 25.5, cy - 8.0, cx + 25.5, cy + 8.0),
+            # Pico 2 W antenna (14 x 9 mm, end opposite USB) + margin: no copper on any layer
+            ("antenna", cx + 25.5 - 9.5, cy - 7.0, cx + 25.5 + 4.0, cy + 7.0)]
     return L, W, pl, keep
 
 
@@ -241,14 +243,16 @@ def build(project):
             else:
                 _, nn, x, y = it
                 r.add_pad(code[nn], (0, 1, 2), x - 0.3, y - 0.3, x + 0.3, y + 0.3, smd=False, name="pre")
-        for _, x0, y0, x1, y1 in keep:
-            r.keepout(x0, y0, x1, y1, tracks_layers=(0,), vias=False)
+        for name, x0, y0, x1, y1 in keep:
+            r.keepout(x0, y0, x1, y1, tracks_layers=(0, 1, 2) if name == "antenna" else (0,), vias=False)
         # optics: no copper between the lenses and the edge on top
         return r
 
     jnets = {pin_net[(r_, p_)] for (r_, p_) in pin_net if r_ in ("J1", "J2")}
 
     def order_key(n):
+        if n == "/ANA":
+            return (-1, n)
         if n == "GND":
             return (9, n)
         if n in jnets and n not in POWER:
@@ -291,6 +295,27 @@ def build(project):
         v.SetPosition(pcbnew.VECTOR2I(mm(OX + x), mm(OY + y)))
         v.SetDrill(mm(0.3)); v.SetWidth(mm(0.6)); v.SetNet(nets[inv[netc]])
         board.Add(v)
+
+    for name, x0, y0, x1, y1 in keep:
+        if name != "antenna":
+            continue
+        ra = pcbnew.ZONE(board)
+        ra.SetIsRuleArea(True)
+        ra.SetLayerSet(pcbnew.LSET.AllCuMask())
+        ra.SetDoNotAllowCopperPour(True); ra.SetDoNotAllowTracks(True); ra.SetDoNotAllowVias(True)
+        ra.SetDoNotAllowPads(False); ra.SetDoNotAllowFootprints(False)
+        ra.SetZoneName("Pico2W_antenna_keepout")
+        o = ra.Outline(); o.NewOutline()
+        g = 0.4      # rule area slightly inside the router keep-out (track width)
+        for x, y in ((x0 + g, y0 + g), (x1 - g, y0 + g), (x1 - g, y1 - g), (x0 + g, y1 - g)):
+            o.Append(mm(OX + x), mm(OY + y))
+        board.Add(ra)
+        txt = pcbnew.PCB_TEXT(board)
+        txt.SetText("Pico 2 W\nANTENNA\nkeep-out")
+        txt.SetLayer(pcbnew.F_SilkS)
+        txt.SetTextSize(pcbnew.VECTOR2I(mm(1.0), mm(1.0))); txt.SetTextThickness(mm(0.15))
+        txt.SetPosition(pcbnew.VECTOR2I(mm(OX + x1 + 3.5), mm(OY + (y0 + y1) / 2)))
+        board.Add(txt)
 
     # GND pours on both layers
     for lay in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):

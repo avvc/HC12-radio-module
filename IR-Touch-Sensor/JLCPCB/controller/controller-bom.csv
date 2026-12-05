@@ -5,7 +5,7 @@ Comment,Designator,Footprint,LCSC Part #
 SS34,"D1,D2",D_SMA,
 0.5A hold,F1,Fuse_1206_3216Metric,
 2A hold,F2,Fuse_1812_4532Metric,
-FFC_CHAIN,"J1,J2",Hirose_FH12-16S-0.5SH_1x16-1MP_P0.50mm_Horizontal,
+FFC_CHAIN,J1,Hirose_FH12-16S-0.5SH_1x16-1MP_P0.50mm_Horizontal,
 5V_EXT,J3,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",
 33R,"R1,R2,R3,R4,R5,R6,R7,R8,R9",R_0603_1608Metric,
 10k,"R10,R13,R14",R_0603_1608Metric,

@@ -562,8 +562,14 @@ def negotiate(r, nets, iterations=40, max_expand=3_000_000, log=print):
     import itertools
     import random as _rnd
     base = (r.occ.copy(), list(r.tracks), list(r.vias))
+    def span(n):
+        bx = [b for _, b, _ in r.pads.get(n, [])]
+        if not bx:
+            return 0
+        return (max(b[1] for b in bx) - min(b[0] for b in bx)) + (max(b[3] for b in bx) - min(b[2] for b in bx))
+    bad = sorted(bad, key=span, reverse=True)          # longest nets first
     orders = list(itertools.permutations(bad)) if len(bad) <= 4 else \
-        [_rnd.Random(i).sample(bad, len(bad)) for i in range(24)]
+        [list(bad)] + [_rnd.Random(i).sample(bad, len(bad)) for i in range(23)]
     unrouted = list(bad)
     for od in orders[:24]:
         r.occ, r.tracks, r.vias = base[0].copy(), list(base[1]), list(base[2])
