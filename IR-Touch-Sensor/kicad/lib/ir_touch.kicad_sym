@@ -4,15 +4,15 @@
     (property "Value" "IR_SL" (at 2.54 -1.9 0) (effects (font (size 1.27 1.27)) (justify left)))
     (property "Footprint" "ir_touch:Vishay_SL_SideView_2.3x2.55" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-    (property "ki_description" "Side-looking IR position: emitter VSMB2943SLX01 (pin1 anode, pin2 cathode) OR phototransistor VEMT2023SLX01 (pin1 collector, pin2 emitter)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+    (property "ki_description" "Side-looking IR position, Vishay SL package. Lead I (pin1) = VSMB2943SLX01 cathode = VEMT2023SLX01 collector; lead II (pin2) = anode = emitter" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
     (symbol "IR_SL_0_1"
       (rectangle (start -1.905 2.54) (end 1.905 -2.54) (stroke (width 0.254) (type default)) (fill (type background)))
       (polyline (pts (xy 2.286 1.27) (xy 3.556 2.54)) (stroke (width 0.2) (type default)) (fill (type none)))
       (polyline (pts (xy 2.286 0) (xy 3.556 1.27)) (stroke (width 0.2) (type default)) (fill (type none)))
       (text "IR" (at 0 0 0) (effects (font (size 1.016 1.016)))))
     (symbol "IR_SL_1_1"
-      (pin passive line (at 0 5.08 270) (length 2.54) (name "A/C" (effects (font (size 1.016 1.016)))) (number "1" (effects (font (size 1.016 1.016)))))
-      (pin passive line (at 0 -5.08 90) (length 2.54) (name "K/E" (effects (font (size 1.016 1.016)))) (number "2" (effects (font (size 1.016 1.016)))))))
+      (pin passive line (at 0 5.08 270) (length 2.54) (name "K/C" (effects (font (size 1.016 1.016)))) (number "1" (effects (font (size 1.016 1.016)))))
+      (pin passive line (at 0 -5.08 90) (length 2.54) (name "A/E" (effects (font (size 1.016 1.016)))) (number "2" (effects (font (size 1.016 1.016)))))))
   (symbol "RPi_Pico2" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
     (property "Reference" "U" (at 0 29.21 0) (effects (font (size 1.27 1.27))))
     (property "Value" "RPi_Pico2" (at 0 -29.21 0) (effects (font (size 1.27 1.27))))

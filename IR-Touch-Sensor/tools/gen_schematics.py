@@ -84,15 +84,15 @@ def write_lib():
     (property "Value" "IR_SL" (at 2.54 -1.9 0) (effects (font (size 1.27 1.27)) (justify left)))
     (property "Footprint" "{OPTO_FP}" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-    (property "ki_description" "Side-looking IR position: emitter VSMB2943SLX01 (pin1 anode, pin2 cathode) OR phototransistor VEMT2023SLX01 (pin1 collector, pin2 emitter)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+    (property "ki_description" "Side-looking IR position, Vishay SL package. Lead I (pin1) = VSMB2943SLX01 cathode = VEMT2023SLX01 collector; lead II (pin2) = anode = emitter" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
     (symbol "IR_SL_0_1"
       (rectangle (start -1.905 2.54) (end 1.905 -2.54) (stroke (width 0.254) (type default)) (fill (type background)))
       (polyline (pts (xy 2.286 1.27) (xy 3.556 2.54)) (stroke (width 0.2) (type default)) (fill (type none)))
       (polyline (pts (xy 2.286 0) (xy 3.556 1.27)) (stroke (width 0.2) (type default)) (fill (type none)))
       (text "IR" (at 0 0 0) (effects (font (size 1.016 1.016)))))
     (symbol "IR_SL_1_1"
-      (pin passive line (at 0 5.08 270) (length 2.54) (name "A/C" (effects (font (size 1.016 1.016)))) (number "1" (effects (font (size 1.016 1.016)))))
-      (pin passive line (at 0 -5.08 90) (length 2.54) (name "K/E" (effects (font (size 1.016 1.016)))) (number "2" (effects (font (size 1.016 1.016)))))))'''
+      (pin passive line (at 0 5.08 270) (length 2.54) (name "K/C" (effects (font (size 1.016 1.016)))) (number "1" (effects (font (size 1.016 1.016)))))
+      (pin passive line (at 0 -5.08 90) (length 2.54) (name "A/E" (effects (font (size 1.016 1.016)))) (number "2" (effects (font (size 1.016 1.016)))))))'''
     os.makedirs(os.path.dirname(LIB), exist_ok=True)
     open(LIB, "w").write("(kicad_symbol_lib (version 20220914) (generator gen_schematics)\n"
                          + opto + "\n" + pico + "\n)\n")
@@ -170,7 +170,7 @@ def segment(pitch):
     # variant jumpers (0R) -------------------------------------------------------
     s.part("Device", "R_Small", "R2", "0R", R0603, 304.8, 63.5, {"1": "+5V", "2": "VPOS"},
            text_side="r", props=(("Variant", "E"),))
-    s.part("Device", "R_Small", "R3", "0R", R0603, 320.04, 63.5, {"1": "+3V3", "2": "VPOS"},
+    s.part("Device", "R_Small", "R3", "0R", R0603, 320.04, 63.5, {"1": "GND", "2": "VPOS"},
            text_side="r", props=(("Variant", "R"),))
     s.part("Device", "R_Small", "R4", "0R", R0603, 304.8, 86.36, {"1": "E_DAT_IN", "2": "E_DAT_OUT"},
            text_side="r", props=(("Variant", "R"),))
@@ -182,10 +182,10 @@ def segment(pitch):
     for i in range(8):
         x = x0 + i * 25.4
         s.part("ir_touch", "IR_SL", f"OP{i + 1}", "IR_SL", OPTO_FP, x, 147.32,
-               {"1": "VPOS", "2": f"SIG{i + 1}"}, custom=cust, text_side="r",
+               {"1": f"SIG{i + 1}", "2": "VPOS"}, custom=cust, text_side="r",
                props=(("E", "VSMB2943SLX01"), ("R", "VEMT2023SLX01")))
         s.part("Device", "R_Small", f"R{11 + i}", "10k", R0603, x + 10.16, 147.32,
-               {"1": f"SIG{i + 1}", "2": "GND"}, text_side="r", props=(("Variant", "R"),))
+               {"1": "+3V3", "2": f"SIG{i + 1}"}, text_side="r", props=(("Variant", "R"),))
 
     # local 3.3 V regulator (each board makes its own logic supply) ------------
     s.part("Regulator_Linear", "XC6206PxxxMR", "U4", "XC6206P332MR", "Package_TO_SOT_SMD:SOT-23-3",
@@ -212,8 +212,10 @@ def segment(pitch):
     # notes ---------------------------------------------------------------------
     s.text(f"IR TOUCH FRAME - SEGMENT, {pitch} mm PITCH ({length} mm long), rev A", 15.24, 15.24, 3, True)
     s.text("One PCB, two assembly variants. Every position (OP1..OP8) is the same footprint:\n"
-           "  E = emitter board  : OPn = VSMB2943SLX01 (pin1 anode -> VPOS=+5V, pin2 cathode -> TLC5916 OUTn)\n"
-           "  R = receiver board : OPn = VEMT2023SLX01 (pin1 collector -> VPOS=+3V3, pin2 emitter -> SIGn -> 10k -> GND)\n"
+           "  E = emitter board  : OPn = VSMB2943SLX01 (pin1 cathode -> SIGn = TLC5916 OUTn, pin2 anode -> VPOS = +5V via R2)\n"
+           "  R = receiver board : OPn = VEMT2023SLX01 (pin1 collector -> SIGn, 10k pull-up to +3V3; pin2 emitter -> VPOS = GND via R3)\n"
+           "  (Vishay SL taping table, drawing 9.800-5123.01-4: lead I = cathode / collector.) Receiver output is inverted: more light = lower SIGn.\n"
+           "  NEVER fit R2 and R3 on the same board (shorts +5V to GND).\n"
            "Populate:  E: U1, R1, R2, R5, U4, C1-C3, C6, C7, OP1-8 = VSMB2943SLX01\n"
            "           R: U2, U3, R3, R4, R11-R18, U4, C1-C7, OP1-8 = VEMT2023SLX01   (U1 not fitted)\n"
            "Power: only +5V comes over the FFC (conductors 2 and 15); U4 makes the local +3V3.",
@@ -227,8 +229,8 @@ def segment(pitch):
     rows = "\n".join(f"  {p:2d}  {BUS[p]:<8}  J2 pin {p:2d} / J1 pin {17 - p:2d}" for p in range(1, 17))
     s.text("FFC CONDUCTORS (straight 16-pin 0.5 mm cable, same-side contacts):\n" + rows +
            "\n  (conductor 10 / 14: R_DAT / E_DAT IN on J1, OUT on J2)", 15.24, 218.44, 1.27)
-    s.text("CHECK BEFORE PCB: confirm in the Vishay package drawings that the emitter anode and the\n"
-           "phototransistor collector are on the same lead (lead 1). If not, pad nets get swapped per variant.",
+    s.text("PINOUT: Vishay taping table (drawing 9.800-5123.01-4) - lead I = cathode (VSMB2943SLX01)\n"
+           "= collector (VEMT2023SLX01). Hence common-emitter receiver: collector = signal, emitter = GND.",
            200.66, 218.44, 1.5)
 
     d = os.path.join(KICAD, name)

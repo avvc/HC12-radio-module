@@ -1,0 +1,224 @@
+ERC report (2026-12-05T18:51:40+0400, Encoding UTF8)
+
+***** Sheet /
+[lib_symbol_mismatch]: Symbol 'GND' doesn't match copy in library 'power'
+    ; warning
+    @(22.86 mm, 83.82 mm): Symbol #PWR006 [GND]
+[lib_symbol_mismatch]: Symbol '+5V' doesn't match copy in library 'power'
+    ; warning
+    @(22.86 mm, 86.36 mm): Symbol #PWR005 [+5V]
+[lib_symbol_mismatch]: Symbol 'GND' doesn't match copy in library 'power'
+    ; warning
+    @(22.86 mm, 111.76 mm): Symbol #PWR004 [GND]
+[lib_symbol_mismatch]: Symbol '+3V3' doesn't match copy in library 'power'
+    ; warning
+    @(101.60 mm, 58.42 mm): Symbol #PWR013 [+3V3]
+[lib_symbol_mismatch]: Symbol 'GND' doesn't match copy in library 'power'
+    ; warning
+    @(22.86 mm, 116.84 mm): Symbol #PWR003 [GND]
+[lib_symbol_mismatch]: Symbol '+5V' doesn't match copy in library 'power'
+    ; warning
+    @(22.86 mm, 119.38 mm): Symbol #PWR002 [+5V]
+[lib_symbol_mismatch]: Symbol 'GND' doesn't match copy in library 'power'
+    ; warning
+    @(22.86 mm, 121.92 mm): Symbol #PWR001 [GND]
+[lib_symbol_mismatch]: Symbol 'R_Small' doesn't match copy in library 'Device'
+    ; warning
+    @(81.28 mm, 99.06 mm): Symbol R1 [R_Small]
+[lib_symbol_mismatch]: Symbol 'GND' doesn't match copy in library 'power'
+    ; warning
+    @(81.28 mm, 104.14 mm): Symbol #PWR015 [GND]
+[lib_symbol_mismatch]: Symbol '+3V3' doesn't match copy in library 'power'
+    ; warning
+    @(124.46 mm, 60.96 mm): Symbol #PWR016 [+3V3]
+[lib_symbol_mismatch]: Symbol 'GND' doesn't match copy in library 'power'
+    ; warning
+    @(101.60 mm, 96.52 mm): Symbol #PWR014 [GND]
+[lib_symbol_mismatch]: Symbol 'GND' doesn't match copy in library 'power'
+    ; warning
+    @(124.46 mm, 71.12 mm): Symbol #PWR017 [GND]
+[lib_symbol_mismatch]: Symbol '+5V' doesn't match copy in library 'power'
+    ; warning
+    @(134.62 mm, 60.96 mm): Symbol #PWR018 [+5V]
+[lib_symbol_mismatch]: Symbol 'GND' doesn't match copy in library 'power'
+    ; warning
+    @(22.86 mm, 147.32 mm): Symbol #PWR007 [GND]
+[lib_symbol_mismatch]: Symbol '+5V' doesn't match copy in library 'power'
+    ; warning
+    @(22.86 mm, 149.86 mm): Symbol #PWR008 [+5V]
+[lib_symbol_mismatch]: Symbol 'GND' doesn't match copy in library 'power'
+    ; warning
+    @(134.62 mm, 71.12 mm): Symbol #PWR019 [GND]
+[lib_symbol_mismatch]: Symbol 'GND' doesn't match copy in library 'power'
+    ; warning
+    @(22.86 mm, 152.40 mm): Symbol #PWR009 [GND]
+[lib_symbol_mismatch]: Symbol '+5V' doesn't match copy in library 'power'
+    ; warning
+    @(144.78 mm, 60.96 mm): Symbol #PWR020 [+5V]
+[lib_symbol_mismatch]: Symbol 'GND' doesn't match copy in library 'power'
+    ; warning
+    @(22.86 mm, 157.48 mm): Symbol #PWR010 [GND]
+[lib_symbol_mismatch]: Symbol 'GND' doesn't match copy in library 'power'
+    ; warning
+    @(144.78 mm, 71.12 mm): Symbol #PWR021 [GND]
+[footprint_link_issues]: The current configuration does not include the footprint library 'ir_touch'.
+    ; warning
+    @(96.52 mm, 147.32 mm): Symbol OP1 [IR_SL]
+[lib_symbol_mismatch]: Symbol '+3V3' doesn't match copy in library 'power'
+    ; warning
+    @(106.68 mm, 142.24 mm): Symbol #PWR033 [+3V3]
+[lib_symbol_mismatch]: Symbol 'R_Small' doesn't match copy in library 'Device'
+    ; warning
+    @(106.68 mm, 147.32 mm): Symbol R11 [R_Small]
+[lib_symbol_mismatch]: Symbol '+5V' doesn't match copy in library 'power'
+    ; warning
+    @(22.86 mm, 182.88 mm): Symbol #PWR011 [+5V]
+[lib_symbol_mismatch]: Symbol 'GND' doesn't match copy in library 'power'
+    ; warning
+    @(22.86 mm, 185.42 mm): Symbol #PWR012 [GND]
+[footprint_link_issues]: The current configuration does not include the footprint library 'ir_touch'.
+    ; warning
+    @(121.92 mm, 147.32 mm): Symbol OP2 [IR_SL]
+[lib_symbol_mismatch]: Symbol '+3V3' doesn't match copy in library 'power'
+    ; warning
+    @(132.08 mm, 142.24 mm): Symbol #PWR034 [+3V3]
+[lib_symbol_mismatch]: Symbol 'R_Small' doesn't match copy in library 'Device'
+    ; warning
+    @(132.08 mm, 147.32 mm): Symbol R12 [R_Small]
+[lib_symbol_mismatch]: Symbol '+3V3' doesn't match copy in library 'power'
+    ; warning
+    @(190.50 mm, 60.96 mm): Symbol #PWR022 [+3V3]
+[footprint_link_issues]: The current configuration does not include the footprint library 'ir_touch'.
+    ; warning
+    @(147.32 mm, 147.32 mm): Symbol OP3 [IR_SL]
+[lib_symbol_mismatch]: Symbol '+3V3' doesn't match copy in library 'power'
+    ; warning
+    @(157.48 mm, 142.24 mm): Symbol #PWR035 [+3V3]
+[lib_symbol_mismatch]: Symbol 'GND' doesn't match copy in library 'power'
+    ; warning
+    @(190.50 mm, 93.98 mm): Symbol #PWR023 [GND]
+[lib_symbol_mismatch]: Symbol 'GND' doesn't match copy in library 'power'
+    ; warning
+    @(193.04 mm, 93.98 mm): Symbol #PWR024 [GND]
+[lib_symbol_mismatch]: Symbol 'R_Small' doesn't match copy in library 'Device'
+    ; warning
+    @(157.48 mm, 147.32 mm): Symbol R13 [R_Small]
+[lib_symbol_mismatch]: Symbol '+3V3' doesn't match copy in library 'power'
+    ; warning
+    @(215.90 mm, 55.88 mm): Symbol #PWR027 [+3V3]
+[lib_symbol_mismatch]: Symbol 'GND' doesn't match copy in library 'power'
+    ; warning
+    @(215.90 mm, 66.04 mm): Symbol #PWR028 [GND]
+[footprint_link_issues]: The current configuration does not include the footprint library 'ir_touch'.
+    ; warning
+    @(172.72 mm, 147.32 mm): Symbol OP4 [IR_SL]
+[lib_symbol_mismatch]: Symbol '+3V3' doesn't match copy in library 'power'
+    ; warning
+    @(182.88 mm, 142.24 mm): Symbol #PWR036 [+3V3]
+[lib_symbol_mismatch]: Symbol 'R_Small' doesn't match copy in library 'Device'
+    ; warning
+    @(182.88 mm, 147.32 mm): Symbol R14 [R_Small]
+[footprint_link_issues]: The current configuration does not include the footprint library 'ir_touch'.
+    ; warning
+    @(198.12 mm, 147.32 mm): Symbol OP5 [IR_SL]
+[lib_symbol_mismatch]: Symbol '+3V3' doesn't match copy in library 'power'
+    ; warning
+    @(208.28 mm, 142.24 mm): Symbol #PWR037 [+3V3]
+[lib_symbol_mismatch]: Symbol 'R_Small' doesn't match copy in library 'Device'
+    ; warning
+    @(208.28 mm, 147.32 mm): Symbol R15 [R_Small]
+[lib_symbol_mismatch]: Symbol '+3V3' doesn't match copy in library 'power'
+    ; warning
+    @(254.00 mm, 60.96 mm): Symbol #PWR026 [+3V3]
+[footprint_link_issues]: The current configuration does not include the footprint library 'ir_touch'.
+    ; warning
+    @(223.52 mm, 147.32 mm): Symbol OP6 [IR_SL]
+[lib_symbol_mismatch]: Symbol 'GND' doesn't match copy in library 'power'
+    ; warning
+    @(254.00 mm, 91.44 mm): Symbol #PWR025 [GND]
+[lib_symbol_mismatch]: Symbol '+3V3' doesn't match copy in library 'power'
+    ; warning
+    @(233.68 mm, 142.24 mm): Symbol #PWR038 [+3V3]
+[lib_symbol_mismatch]: Symbol 'R_Small' doesn't match copy in library 'Device'
+    ; warning
+    @(233.68 mm, 147.32 mm): Symbol R16 [R_Small]
+[lib_symbol_mismatch]: Symbol '+3V3' doesn't match copy in library 'power'
+    ; warning
+    @(274.32 mm, 60.96 mm): Symbol #PWR029 [+3V3]
+[lib_symbol_mismatch]: Symbol 'GND' doesn't match copy in library 'power'
+    ; warning
+    @(274.32 mm, 71.12 mm): Symbol #PWR030 [GND]
+[footprint_link_issues]: The current configuration does not include the footprint library 'ir_touch'.
+    ; warning
+    @(248.92 mm, 147.32 mm): Symbol OP7 [IR_SL]
+[lib_symbol_mismatch]: Symbol '+3V3' doesn't match copy in library 'power'
+    ; warning
+    @(259.08 mm, 142.24 mm): Symbol #PWR039 [+3V3]
+[lib_symbol_mismatch]: Symbol 'R_Small' doesn't match copy in library 'Device'
+    ; warning
+    @(259.08 mm, 147.32 mm): Symbol R17 [R_Small]
+[lib_symbol_mismatch]: Symbol '+5V' doesn't match copy in library 'power'
+    ; warning
+    @(304.80 mm, 58.42 mm): Symbol #PWR031 [+5V]
+[lib_symbol_mismatch]: Symbol 'R_Small' doesn't match copy in library 'Device'
+    ; warning
+    @(304.80 mm, 63.50 mm): Symbol R2 [R_Small]
+[footprint_link_issues]: The current configuration does not include the footprint library 'ir_touch'.
+    ; warning
+    @(274.32 mm, 147.32 mm): Symbol OP8 [IR_SL]
+[lib_symbol_mismatch]: Symbol 'R_Small' doesn't match copy in library 'Device'
+    ; warning
+    @(304.80 mm, 86.36 mm): Symbol R4 [R_Small]
+[lib_symbol_mismatch]: Symbol '+3V3' doesn't match copy in library 'power'
+    ; warning
+    @(284.48 mm, 142.24 mm): Symbol #PWR040 [+3V3]
+[lib_symbol_mismatch]: Symbol 'R_Small' doesn't match copy in library 'Device'
+    ; warning
+    @(284.48 mm, 147.32 mm): Symbol R18 [R_Small]
+[lib_symbol_mismatch]: Symbol 'GND' doesn't match copy in library 'power'
+    ; warning
+    @(320.04 mm, 58.42 mm): Symbol #PWR032 [GND]
+[lib_symbol_mismatch]: Symbol 'R_Small' doesn't match copy in library 'Device'
+    ; warning
+    @(320.04 mm, 63.50 mm): Symbol R3 [R_Small]
+[lib_symbol_mismatch]: Symbol 'R_Small' doesn't match copy in library 'Device'
+    ; warning
+    @(320.04 mm, 86.36 mm): Symbol R5 [R_Small]
+[lib_symbol_mismatch]: Symbol '+5V' doesn't match copy in library 'power'
+    ; warning
+    @(355.60 mm, 55.88 mm): Symbol #PWR050 [+5V]
+[lib_symbol_mismatch]: Symbol '+5V' doesn't match copy in library 'power'
+    ; warning
+    @(342.90 mm, 111.76 mm): Symbol #PWR044 [+5V]
+[lib_symbol_mismatch]: Symbol '+5V' doesn't match copy in library 'power'
+    ; warning
+    @(347.98 mm, 101.60 mm): Symbol #PWR041 [+5V]
+[lib_symbol_mismatch]: Symbol 'GND' doesn't match copy in library 'power'
+    ; warning
+    @(342.90 mm, 121.92 mm): Symbol #PWR045 [GND]
+[lib_symbol_mismatch]: Symbol 'XC6206PxxxMR' doesn't match copy in library 'Regulator_Linear'
+    ; warning
+    @(358.14 mm, 101.60 mm): Symbol U4 [XC6206PxxxMR]
+[lib_symbol_mismatch]: Symbol 'GND' doesn't match copy in library 'power'
+    ; warning
+    @(358.14 mm, 111.76 mm): Symbol #PWR043 [GND]
+[lib_symbol_mismatch]: Symbol '+5V' doesn't match copy in library 'power'
+    ; warning
+    @(345.44 mm, 154.94 mm): Symbol #PWR048 [+5V]
+[lib_symbol_mismatch]: Symbol '+3V3' doesn't match copy in library 'power'
+    ; warning
+    @(368.30 mm, 101.60 mm): Symbol #PWR042 [+3V3]
+[lib_symbol_mismatch]: Symbol 'GND' doesn't match copy in library 'power'
+    ; warning
+    @(381.00 mm, 58.42 mm): Symbol #PWR053 [GND]
+[lib_symbol_mismatch]: Symbol '+3V3' doesn't match copy in library 'power'
+    ; warning
+    @(373.38 mm, 111.76 mm): Symbol #PWR046 [+3V3]
+[lib_symbol_mismatch]: Symbol 'GND' doesn't match copy in library 'power'
+    ; warning
+    @(373.38 mm, 121.92 mm): Symbol #PWR047 [GND]
+[lib_symbol_mismatch]: Symbol 'GND' doesn't match copy in library 'power'
+    ; warning
+    @(365.76 mm, 154.94 mm): Symbol #PWR049 [GND]
+
+ ** ERC messages: 73  Errors 0  Warnings 73
