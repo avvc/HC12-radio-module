@@ -1,0 +1,12 @@
+(version 1)
+
+# JLCPCB 2-layer standard capabilities
+(rule "track width" (constraint track_width (min 0.127mm)))
+(rule "clearance" (constraint clearance (min 0.127mm)))
+(rule "via" (constraint via_diameter (min 0.45mm)) (constraint hole_size (min 0.3mm)))
+(rule "edge" (constraint edge_clearance (min 0.3mm)))
+
+# Side-looking optics: the lens is meant to sit at the board edge.
+(rule "optics at the edge"
+  (constraint edge_clearance (min 0mm))
+  (condition "A.Reference == 'OP*'"))

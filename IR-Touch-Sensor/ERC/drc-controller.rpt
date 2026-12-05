@@ -1,0 +1,25 @@
+** Drc report for controller.kicad_pcb **
+** Created on 2026-12-05T22:31:02+0400 **
+
+** Found 5 DRC violations **
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(152.1200 mm, 134.6200 mm): Segment of U1 on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(100.8800 mm, 113.3800 mm): Segment of U1 on F.Silkscreen
+[lib_footprint_mismatch]: Footprint 'Fuse_1206_3216Metric' does not match copy in library 'Fuse'.
+    Local override; warning
+    @(110.0000 mm, 106.0000 mm): Footprint F1
+[lib_footprint_mismatch]: Footprint 'TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal' does not match copy in library 'TerminalBlock_Phoenix'.
+    Local override; warning
+    @(172.0000 mm, 122.0000 mm): Footprint J3
+[lib_footprint_mismatch]: Footprint 'SOT-23-5' does not match copy in library 'Package_TO_SOT_SMD'.
+    Local override; warning
+    @(143.0000 mm, 108.0000 mm): Footprint U2
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **

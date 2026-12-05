@@ -1,0 +1,3 @@
+(fp_lib_table
+  (lib (name "ir_touch")(type "KiCad")(uri "${KIPRJMOD}/../lib/ir_touch.pretty")(options "")(descr "IR touch frame footprints"))
+)

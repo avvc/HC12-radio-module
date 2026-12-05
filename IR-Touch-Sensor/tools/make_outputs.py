@@ -18,7 +18,7 @@ K = os.path.join(ROOT, "kicad")
 PDF = os.path.join(ROOT, "PDF")
 BOM = os.path.join(ROOT, "BOM")
 TMP = "/tmp/ir-touch"
-PROJECTS = ["segment-5mm", "segment-10mm", "controller"]
+PROJECTS = ["emitter-5mm", "emitter-10mm", "receiver-5mm", "receiver-10mm", "controller"]
 
 
 def run(*a, cwd=None):
@@ -71,19 +71,7 @@ def main():
         comps, nets = netlist(p)
         check(p, nets)
         real = [(r, c) for r, c in comps.items() if not r.startswith(("#", "H", "TP"))]
-        if p.startswith("segment"):
-            for var in ("E", "R"):
-                rows = []
-                for r, c in real:
-                    if r.startswith("OP"):
-                        c = dict(c, value=c[var], MPN=c[var],
-                                 LCSC="C2843576" if var == "R" else "")
-                        rows.append((r, c))
-                    elif c.get("Variant", "ER") in (var, "ER", ""):
-                        rows.append((r, c))
-                write_bom(f"{BOM}/{p}-variant-{var}.csv", rows)
-        else:
-            write_bom(f"{BOM}/{p}.csv", real)
+        write_bom(f"{BOM}/{p}.csv", real)
         pdf = f"{PDF}/{p}-schematic.pdf"
         run("kicad-cli", "sch", "export", "pdf", "-o", pdf, f"{p}.kicad_sch", cwd=f"{K}/{p}")
         run("pdftoppm", "-r", "110", "-png", "-singlefile", pdf, pdf[:-4])

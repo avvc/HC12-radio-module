@@ -1,4 +1,4 @@
-ERC report (2026-12-05T18:51:41+0400, Encoding UTF8)
+ERC report (2026-12-05T22:31:41+0400, Encoding UTF8)
 
 ***** Sheet /
 [lib_symbol_mismatch]: Symbol 'GND' doesn't match copy in library 'power'
@@ -13,9 +13,6 @@ ERC report (2026-12-05T18:51:41+0400, Encoding UTF8)
 [lib_symbol_mismatch]: Symbol 'GND' doesn't match copy in library 'power'
     ; warning
     @(93.98 mm, 85.09 mm): Symbol #PWR009 [GND]
-[footprint_link_issues]: The current configuration does not include the footprint library 'ir_touch'.
-    ; warning
-    @(76.20 mm, 104.14 mm): Symbol U1 [RPi_Pico2]
 [lib_symbol_mismatch]: Symbol '+3V3' doesn't match copy in library 'power'
     ; warning
     @(93.98 mm, 90.17 mm): Symbol #PWR008 [+3V3]
@@ -170,4 +167,4 @@ ERC report (2026-12-05T18:51:41+0400, Encoding UTF8)
     ; warning
     @(368.30 mm, 58.42 mm): Symbol #PWR042 [GND]
 
- ** ERC messages: 56  Errors 0  Warnings 56
+ ** ERC messages: 55  Errors 0  Warnings 55

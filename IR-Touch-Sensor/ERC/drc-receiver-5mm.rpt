@@ -1,0 +1,25 @@
+** Drc report for receiver-5mm.kicad_pcb **
+** Created on 2026-12-05T20:07:09+0400 **
+
+** Found 5 DRC violations **
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(120.6000 mm, 113.0000 mm): Reference field of J1
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(119.4000 mm, 113.0000 mm): Reference field of J2
+[lib_footprint_mismatch]: Footprint 'TSSOP-16_4.4x5mm_P0.65mm' does not match copy in library 'Package_SO'.
+    Local override; warning
+    @(106.0000 mm, 113.0000 mm): Footprint U1
+[lib_footprint_mismatch]: Footprint 'SOT-23-5' does not match copy in library 'Package_TO_SOT_SMD'.
+    Local override; warning
+    @(131.5000 mm, 112.0000 mm): Footprint U2
+[lib_footprint_mismatch]: Footprint 'SOT-23-3' does not match copy in library 'Package_TO_SOT_SMD'.
+    Local override; warning
+    @(136.0000 mm, 112.0000 mm): Footprint U9
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **
