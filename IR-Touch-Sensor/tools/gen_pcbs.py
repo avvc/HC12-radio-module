@@ -27,6 +27,7 @@ STD = "/usr/share/kicad/footprints"
 OX, OY = 100.0, 100.0
 mm = pcbnew.FromMM
 
+OPT_Y = 1.4      # optics: pad centre line; the lens tip ends 0.05 mm inside the board edge
 POWER = {"GND": 0.25, "+5V": 0.25, "+3V3": 0.25, "/VBUS": 0.4, "/VBUS_F": 0.4,
          "/VEXT": 0.6, "/VEXT_F": 0.6}
 DRU = """(version 1)
@@ -76,9 +77,9 @@ def load_fp(fpid):
 def anode_bus(P):
     """+5V for all LED anodes: stub + via under every anode pad, straight lane on In2"""
     pre, yv = [], 2.65
-    xs = [P / 2 + P * k + 1.5 for k in range(8)]
+    xs = [P / 2 + P * k - 1.65 for k in range(8)]          # pad 2 = anode, left of the lens
     for x in xs:
-        pre.append(("track", "+5V", 0, x, 1.5, x, yv, 0.4))
+        pre.append(("track", "+5V", 0, x, OPT_Y, x, yv, 0.4))
         pre.append(("via", "+5V", x, yv))
     pre.append(("track", "+5V", 1, xs[0], yv, xs[-1], yv, 0.4))
     return pre
@@ -87,7 +88,7 @@ def anode_bus(P):
 def emitter_layout(P):
     L, W, yc = 8 * P, 18.0, 10.4
     r = L - 40
-    pl = {f"D{k + 1}": (P / 2 + P * k, 1.5, 0) for k in range(8)}
+    pl = {f"D{k + 1}": (P / 2 + P * k, OPT_Y, 0) for k in range(8)}
     if P == 10:     # 80 mm: connectors face each other in the middle (70 mm jumper)
         c = L / 2
         pl.update({"J1": (c - 3.1, yc, 270), "J2": (c + 3.1, yc, 90),
@@ -110,15 +111,15 @@ def receiver_layout(P):
     pl = {}
     for k in range(8):
         x = P / 2 + P * k
-        pl[f"Q{k + 1}"] = (x, 1.5, 0)
-        pl[f"R{k + 1}"] = (x - 1.5, 4.45, 90)
+        pl[f"Q{k + 1}"] = (x, OPT_Y, 0)
+        pl[f"R{k + 1}"] = (x - 1.65, 4.45, 90)                 # pull-up below the optic
     if P == 10:
         c = L / 2
         pl.update({"J1": (c - 3.1, yc, 270), "J2": (c + 3.1, yc, 90),
-                   "U1": (26.0, yc, 0), "C1": (23.0, 18.4, 0), "C3": (51.0, 17.8, 0),
+                   "U1": (22.0, yc, 0), "C1": (19.0, 18.4, 0), "C3": (51.0, 17.8, 0),
                    "U2": (51.5, yc - 1.0, 0), "U9": (56.0, yc - 1.0, 0),
                    "C2": (58.6, 17.0, 90), "C8": (54.6, 17.8, 90), "C9": (56.6, 17.8, 90),
-                   "TP1": (27.5, 18.6, 0), "TP2": (30.5, 18.6, 0)})
+                   "TP1": (25.5, 18.6, 0), "TP2": (28.5, 18.6, 0)})
         return L, W, pl, []
     pl.update({"J1": (16.9, yc, 270), "J2": (L - 16.9, yc, 90),
                "U1": (6.0, yc, 0), "C1": (3.0, 18.4, 0), "C3": (r + 31.0, 17.8, 0),

@@ -4,13 +4,15 @@ gen_footprints.py - custom footprints for the IR touch frame  ->  kicad/lib/ir_t
 
 Vishay_SL_SideView_2.3x2.55
     VSMB2943SLX01 / VEMT2023SLX01 side-looking package (2.3 x 2.55 x 2.3 mm).
-    Pads: Vishay "solder pad proposal acc. IPC 7351" (datasheet text: 4.2 overall,
-    1.2 x 0.9 pads) -> pads 1.2 x 0.9 mm at x = +-1.5 mm.
-    Lens (dome, dia 1.8) looks towards -Y; the footprint origin is the pad centre line,
-    the lens tip is 1.45 mm in front of it.  Pad 1 = lead I = cathode (emitter)
-    = collector (phototransistor).
-    PAD1_SIDE selects on which side pad 1 sits (viewed from the top, lens up).
-    !! Verify against the package drawing in the datasheet before ordering !!
+    Checked against the package drawings (VSMB2943SLX01 rev 1.2 p.5, VEMT2023SLX01 rev 1.0 p.4,
+    drawing 6.544-5410.0x-4):
+      - solder pad proposal acc. IPC 7351: two pads 0.9 (X) x 1.2 (Y) mm, 4.2 mm overall
+        -> pad centres at x = +-1.65 mm;
+      - pads sit at the lens end of the body: pad centre 0.5 mm behind the front face,
+        body 1.6 mm deep, dome 0.85 mm -> lens tip 1.35 mm in front of the pad centre line;
+      - front view (looking into the lens, PCB below): cathode / collector on the LEFT foot,
+        anode / emitter on the RIGHT.  Seen from the top with the lens pointing up (-Y)
+        that puts pad 1 (cathode / collector) on the RIGHT (+X)  ->  PAD1_SIDE = +1.
 
 RaspberryPi_Pico2_SMD
     40 castellated pins, 2.54 mm pitch, rows 17.78 mm apart.  Each pad is an oval
@@ -21,10 +23,11 @@ import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "kicad", "lib", "ir_touch.pretty")
-PAD1_SIDE = -1          # -1: pad 1 on the left (-X) when the lens points up (-Y); +1: right
+PAD1_SIDE = +1          # pad 1 (cathode / collector) on the right (+X) when the lens points up (-Y)
 
-LENS_TIP = -1.45        # lens tip Y relative to the pad centre line
-BACK = 1.10             # package back face Y
+LENS_TIP = -1.35        # lens tip Y relative to the pad centre line
+FRONT = -0.5            # front face of the body (dome base)
+BACK = 1.10             # package back face Y (body 1.6 mm deep)
 
 
 def fp_header(name, descr, tags, smd=True):
@@ -55,23 +58,24 @@ def vishay_sl():
     n = "Vishay_SL_SideView_2.3x2.55"
     o = fp_header(n, "Vishay side-looking SMD IR emitter/detector (VSMB2943SLX01, VEMT2023SLX01), "
                      "2.3x2.55x2.3 mm, lens towards -Y. Pad 1 = cathode / collector (lead I). "
-                     "Pads per Vishay IPC-7351 proposal. VERIFY pad-1 side against the datasheet drawing.",
+                     "Pads per Vishay IPC-7351 proposal, checked against the package drawing.",
                   "IR side view Vishay SL")
     o.append(text("reference", "REF**", 0, 2.1, "F.SilkS"))
     o.append(text("value", n, 0, 3.1, "F.Fab"))
-    o += rect(-1.15, LENS_TIP + 0.35, 1.15, BACK, "F.Fab", 0.1)
+    o += rect(-1.15, FRONT, 1.15, BACK, "F.Fab", 0.1)
     # dome lens
-    o.append(f'  (fp_arc (start -0.9 {LENS_TIP + 0.35}) (mid 0 {LENS_TIP}) (end 0.9 {LENS_TIP + 0.35}) '
+    o.append(f'  (fp_arc (start -0.9 {FRONT}) (mid 0 {LENS_TIP}) (end 0.9 {FRONT}) '
              f'(stroke (width 0.1) (type solid)) (layer "F.Fab"))')
     # light direction arrow
     o.append(line(0, 0.4, 0, -0.9, "F.Fab", 0.1))
     o.append(line(0, -0.9, -0.3, -0.5, "F.Fab", 0.1))
     o.append(line(0, -0.9, 0.3, -0.5, "F.Fab", 0.1))
     o += rect(-2.35, LENS_TIP - 0.25, 2.35, BACK + 0.35, "F.CrtYd", 0.05)
+    o.append(text("user", "K/C", PAD1_SIDE * 1.65, 1.2, "F.Fab"))
     # silk: back edge + pad-1 marker
     o.append(line(-0.75, BACK + 0.2, 0.75, BACK + 0.2, "F.SilkS", 0.12))
     for num, sx in (("1", PAD1_SIDE), ("2", -PAD1_SIDE)):
-        o.append(f'  (pad "{num}" smd rect (at {sx * 1.5} 0) (size 1.2 0.9) '
+        o.append(f'  (pad "{num}" smd rect (at {sx * 1.65} 0) (size 0.9 1.2) '
                  f'(layers "F.Cu" "F.Paste" "F.Mask"))')
     o.append(")")
     return n, o
