@@ -1,18 +1,20 @@
 /**
  * @file        App.cpp
  * @brief       Glue between scanner, touch pipeline, USB HID, settings and the
- *              USB-CDC diagnostics protocol.
+ *              diagnostics protocol.  The same command executor serves the
+ *              USB-CDC link (WebSerial page) and the WiFi web portal (Pico 2 W).
  *
  *              Protocol (one command per line, replies are one JSON line):
  *                PING | INFO | GET | SET <key> <value> | SAVE | LOAD | DEFAULTS
  *                CAL | STREAM <0..3> | LED <step|-1> | HELP
+ *                NET | NETSET <key> <value> | NETSAVE | NETRESET | REBOOT
  *              Stream lines: {"t":"touch",...}, {"t":"cand",...},
  *                            {"t":"prof","ax":0,"from":0,"a":[...]},
  *                            {"t":"beam","ax":0,"p":12,"a":[...]}
  *
  * @author      Nikoloz Rukhadze
  * @date        2026-12-06
- * @version     0.1.0
+ * @version     0.2.0
  *
  * @note        No String, no delay(), static buffers only.
  */
@@ -20,7 +22,9 @@
 #include "../config/Config.h"
 #include "../comm/SerialLink.h"
 #include "../core/Settings.h"
+#include "../core/NetSettings.h"
 #include "../core/SettingsStore.h"
+#include "../net/WebPortal.h"
 #include "../scan/Scanner.h"
 #include "../touch/Geometry.h"
 #include "../touch/TouchDetector.h"
@@ -58,31 +62,49 @@ uint8_t        g_stream = STREAM_OFF;
 uint8_t        g_touchCount = 0;
 volatile bool  g_core1Ready = false;
 char           g_tx[TX_LINE_MAX];
+NetSettings    g_net;
+WebPortal      g_web;
+Contact        g_lastContacts[MAX_CONTACTS];
+uint8_t        g_lastContactCount = 0;
+bool           g_rebootPending = false;
+uint32_t       g_rebootAtMs = 0;
 
-/** @brief Appends formatted text to g_tx at @p pos; returns the new length (bounded). */
-size_t append(size_t pos, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
-size_t append(size_t pos, const char *fmt, ...) {
-    if (pos >= sizeof(g_tx)) {
-        return pos;
+/** Bounded output buffer used by the command executor and the stream builders. */
+struct Out {
+    char  *buf;
+    size_t cap;
+    size_t len;
+};
+
+/** @brief Appends formatted text; output is truncated (never overflows) when full. */
+void put(Out &o, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
+void put(Out &o, const char *fmt, ...) {
+    if (o.cap == 0 || o.len + 1 >= o.cap) {
+        return;
     }
     va_list ap;
     va_start(ap, fmt);
-    const int n = vsnprintf(g_tx + pos, sizeof(g_tx) - pos, fmt, ap);
+    const int n = vsnprintf(o.buf + o.len, o.cap - o.len, fmt, ap);
     va_end(ap);
     if (n < 0) {
-        return pos;
+        return;
     }
-    const size_t end = pos + static_cast<size_t>(n);
-    return (end >= sizeof(g_tx)) ? sizeof(g_tx) - 1 : end;
+    const size_t end = o.len + static_cast<size_t>(n);
+    o.len = (end >= o.cap) ? o.cap - 1 : end;
 }
 
-void reply(const char *json) { g_link.sendReply(json, strlen(json)); }
+void replyOk(Out &o) { put(o, "{\"t\":\"ok\"}"); }
 
-void replyOk() { reply("{\"t\":\"ok\"}"); }
+void replyErr(Out &o, const char *msg) { put(o, "{\"t\":\"err\",\"msg\":\"%s\"}", msg); }
 
-void replyErr(const char *msg) {
-    const size_t n = append(0, "{\"t\":\"err\",\"msg\":\"%s\"}", msg);
-    g_link.sendReply(g_tx, n);
+/** @brief Copies a JSON object produced by a *ToJson() helper into @p o. */
+void putRaw(Out &o, const char *text, size_t n) {
+    if (o.len + n + 1 > o.cap) {
+        n = (o.cap > o.len + 1) ? o.cap - o.len - 1 : 0;
+    }
+    memcpy(o.buf + o.len, text, n);
+    o.len += n;
+    o.buf[o.len] = '\0';
 }
 
 /** @brief Pushes the current settings to every consumer and restarts calibration if the frame changed. */
@@ -95,8 +117,8 @@ void applySettings(bool geometryChanged) {
     }
 }
 
-void sendInfo() {
-    const size_t n = append(0,
+void putInfo(Out &o) {
+    put(o,
         "{\"t\":\"info\",\"fw\":\"%s\",\"board\":\"%s\",\"emitters\":%u,\"receivers\":%u,"
         "\"fps\":%.1f,\"scanUs\":%lu,\"v5\":%.2f,\"cal\":%u,\"calibrating\":%u,\"dead\":%u,"
         "\"touches\":%u,\"usb\":%u}",
@@ -112,33 +134,56 @@ void sendInfo() {
         static_cast<double>(g_scanner.supplyVolts()),
         g_det.calibrated() ? 1 : 0, g_det.calibrating() ? 1 : 0, g_det.deadBeams(),
         g_touchCount, g_hid.mounted() ? 1 : 0);
-    g_link.sendReply(g_tx, n);
+    o.len = (o.len > 0) ? o.len - 1 : 0;           // drop the closing brace, add the network status
+    char net[HTTP_HEADER_MAX / 2];
+    const size_t nn = g_web.statusJson(net, sizeof(net));
+    put(o, ",\"wifi\":%u,\"net\":", WebPortal::available() ? 1 : 0);
+    putRaw(o, net, nn);
+    put(o, "}");
 }
 
-void sendHelp() {
-    reply("{\"t\":\"help\",\"cmd\":[\"PING\",\"INFO\",\"GET\",\"SET <key> <value>\",\"SAVE\",\"LOAD\","
-          "\"DEFAULTS\",\"CAL\",\"STREAM <0-3>\",\"LED <step|-1>\",\"HELP\"]}");
+void putHelp(Out &o) {
+    put(o, "{\"t\":\"help\",\"cmd\":[\"PING\",\"INFO\",\"GET\",\"SET <key> <value>\",\"SAVE\",\"LOAD\","
+           "\"DEFAULTS\",\"CAL\",\"STREAM <0-3>\",\"LED <step|-1>\",\"NET\",\"NETSET <key> <value>\","
+           "\"NETSAVE\",\"NETRESET\",\"REBOOT\",\"HELP\"]}");
 }
 
-/** @brief Executes one protocol line. */
-void handleCommand(char *line) {
+void putSettings(Out &o) {
+    char tmp[TX_LINE_MAX];
+    const size_t n = settingsToJson(g_cfg, tmp, sizeof(tmp));
+    putRaw(o, tmp, n);
+}
+
+/** @brief WiFi settings without passwords; over USB (physical access) also the factory password. */
+void putNet(Out &o, bool fromWeb) {
+    char tmp[TX_LINE_MAX];
+    const size_t n = netToJson(g_net, tmp, sizeof(tmp));
+    putRaw(o, tmp, n);
+    if (!fromWeb && o.len > 0) {
+        o.len -= 1;                                   // reopen the object
+        put(o, ",\"factoryPass\":\"%s\"}", g_net.factoryPass);
+    }
+}
+
+/** @brief Executes one protocol line (from USB or the web) and writes the JSON reply into @p o. */
+void executeCommand(char *line, Out &o, bool fromWeb) {
     char *save = nullptr;
     const char *cmd = strtok_r(line, " ", &save);
     if (cmd == nullptr) {
+        replyErr(o, "empty command");
         return;
     }
     if (!strcasecmp(cmd, "PING")) {
-        reply("{\"t\":\"pong\"}");
+        put(o, "{\"t\":\"pong\"}");
     } else if (!strcasecmp(cmd, "INFO")) {
-        sendInfo();
+        putInfo(o);
     } else if (!strcasecmp(cmd, "GET")) {
-        const size_t n = settingsToJson(g_cfg, g_tx, sizeof(g_tx));
-        g_link.sendReply(g_tx, n);
+        putSettings(o);
     } else if (!strcasecmp(cmd, "SET")) {
         const char *key = strtok_r(nullptr, " ", &save);
         const char *val = strtok_r(nullptr, " ", &save);
         if (key == nullptr || val == nullptr) {
-            replyErr("usage: SET <key> <value>");
+            replyErr(o, "usage: SET <key> <value>");
             return;
         }
         const uint8_t bx = g_cfg.boards[AXIS_X], by = g_cfg.boards[AXIS_Y];
@@ -146,86 +191,141 @@ void handleCommand(char *line) {
         const uint8_t obl = g_cfg.oblique, ef = g_cfg.eChainFirstAxis, rf = g_cfg.rChainFirstAxis;
         const uint8_t rev = g_cfg.reverseMask;
         if (!settingsSet(g_cfg, key, val)) {
-            replyErr("unknown key or bad value");
+            replyErr(o, "unknown key or bad value");
             return;
         }
         const bool geo = bx != g_cfg.boards[AXIS_X] || by != g_cfg.boards[AXIS_Y] || pitch != g_cfg.pitchMm ||
                          obl != g_cfg.oblique || ef != g_cfg.eChainFirstAxis || rf != g_cfg.rChainFirstAxis ||
                          rev != g_cfg.reverseMask;
         applySettings(geo);
-        const size_t n = settingsToJson(g_cfg, g_tx, sizeof(g_tx));
-        g_link.sendReply(g_tx, n);
+        putSettings(o);
     } else if (!strcasecmp(cmd, "SAVE")) {
-        if (g_store.save(g_cfg)) replyOk(); else replyErr("flash write failed");
+        if (g_store.save(g_cfg)) replyOk(o); else replyErr(o, "flash write failed");
     } else if (!strcasecmp(cmd, "LOAD")) {
         g_store.load(g_cfg);
         applySettings(true);
-        replyOk();
+        putSettings(o);
     } else if (!strcasecmp(cmd, "DEFAULTS")) {
         settingsDefaults(g_cfg);
         applySettings(true);
-        replyOk();
+        putSettings(o);
     } else if (!strcasecmp(cmd, "CAL")) {
         g_det.beginCalibration(CAL_FRAMES);
-        replyOk();
+        replyOk(o);
     } else if (!strcasecmp(cmd, "STREAM")) {
+        if (fromWeb) {
+            replyErr(o, "STREAM is for the USB link; the web page polls /api/state");
+            return;
+        }
         const char *v = strtok_r(nullptr, " ", &save);
         const long m = (v != nullptr) ? strtol(v, nullptr, 10) : STREAM_OFF;
         g_stream = (m >= STREAM_OFF && m <= STREAM_FULL) ? static_cast<uint8_t>(m) : STREAM_OFF;
-        replyOk();
+        replyOk(o);
     } else if (!strcasecmp(cmd, "LED")) {
         const char *v = strtok_r(nullptr, " ", &save);
         const long idx = (v != nullptr) ? strtol(v, nullptr, 10) : -1;
         if (idx >= static_cast<long>(g_geo.emitterCount())) {
-            replyErr("step out of range");
+            replyErr(o, "step out of range");
             return;
         }
-        g_scanner.requestLedTest(static_cast<int32_t>(idx));
-        replyOk();
+        g_scanner.requestLedTest(static_cast<int32_t>(idx < -1 ? -1 : idx));
+        replyOk(o);
+    } else if (!strcasecmp(cmd, "NET")) {
+        putNet(o, fromWeb);
+    } else if (!strcasecmp(cmd, "NETSET")) {
+        const char *key = strtok_r(nullptr, " ", &save);
+        const char *val = strtok_r(nullptr, "", &save);       // rest of the line (SSIDs may contain spaces)
+        if (key == nullptr) {
+            replyErr(o, "usage: NETSET <key> <value>");
+            return;
+        }
+        const char *err = nullptr;
+        if (!netSet(g_net, key, val ? val : "", &err)) {
+            replyErr(o, err);
+            return;
+        }
+        putNet(o, fromWeb);
+    } else if (!strcasecmp(cmd, "NETSAVE")) {
+        if (g_store.saveNet(g_net)) replyOk(o); else replyErr(o, "flash write failed");
+    } else if (!strcasecmp(cmd, "NETRESET")) {
+        if (fromWeb) {
+            replyErr(o, "factory WiFi reset is allowed over USB only");
+            return;
+        }
+        g_store.netFactory(g_net);
+        if (g_store.saveNet(g_net)) {
+            put(o, "{\"t\":\"netreset\",\"apSsid\":\"%s\",\"pass\":\"%s\",\"webUser\":\"%s\"}",
+                g_net.apSsid, g_net.factoryPass, g_net.webUser);
+        } else {
+            replyErr(o, "flash write failed");
+        }
+    } else if (!strcasecmp(cmd, "REBOOT")) {
+        g_rebootPending = true;                 // after the reply has been delivered
+        g_rebootAtMs = millis();
+        replyOk(o);
     } else if (!strcasecmp(cmd, "HELP")) {
-        sendHelp();
+        putHelp(o);
     } else {
-        replyErr("unknown command, try HELP");
+        replyErr(o, "unknown command, try HELP");
     }
 }
 
-void streamTouches(const Contact *cs, uint8_t n) {
-    size_t p = append(0, "{\"t\":\"touch\",\"seq\":%lu,\"c\":[", static_cast<unsigned long>(g_frame.seq));
+void putTouches(Out &o, const Contact *cs, uint8_t n) {
+    put(o, "{\"t\":\"touch\",\"seq\":%lu,\"c\":[", static_cast<unsigned long>(g_frame.seq));
     for (uint8_t i = 0; i < n; ++i) {
-        p = append(p, "%s[%u,%u,%.1f,%.1f]", i ? "," : "", cs[i].id, cs[i].tip ? 1 : 0,
-                   static_cast<double>(cs[i].xMm), static_cast<double>(cs[i].yMm));
+        put(o, "%s[%u,%u,%.1f,%.1f]", i ? "," : "", cs[i].id, cs[i].tip ? 1 : 0,
+            static_cast<double>(cs[i].xMm), static_cast<double>(cs[i].yMm));
     }
-    p = append(p, "]}");
-    g_link.sendLine(g_tx, p);
+    put(o, "]}");
 }
 
-void streamCandidates() {
-    size_t p = append(0, "{\"t\":\"cand\"");
+void putCandidates(Out &o) {
+    put(o, "{\"t\":\"cand\"");
     for (uint8_t a = 0; a < AXIS_COUNT; ++a) {
         const AxisCandidate *c = nullptr;
         const uint8_t n = g_det.candidates(a, &c);
-        p = append(p, ",\"%c\":[", a == AXIS_X ? 'x' : 'y');
+        put(o, ",\"%c\":[", a == AXIS_X ? 'x' : 'y');
         for (uint8_t i = 0; i < n; ++i) {
-            p = append(p, "%s[%.1f,%.1f,%.2f]", i ? "," : "", static_cast<double>(c[i].coord),
-                       static_cast<double>(c[i].size), static_cast<double>(c[i].peak));
+            put(o, "%s[%.1f,%.1f,%.2f]", i ? "," : "", static_cast<double>(c[i].coord),
+                static_cast<double>(c[i].size), static_cast<double>(c[i].peak));
         }
-        p = append(p, "]");
+        put(o, "]");
     }
-    p = append(p, "}");
-    g_link.sendLine(g_tx, p);
+    put(o, "}");
+}
+
+/** @brief Straight-beam attenuation (percent, -1 = dead beam) of one axis, positions [from, to). */
+void putProfile(Out &o, uint8_t axis, uint16_t from, uint16_t to) {
+    for (uint16_t i = from; i < to; ++i) {
+        const float v = g_det.attenuation(axis, i, 0);
+        put(o, "%s%d", i == from ? "" : ",", v < 0 ? -1 : static_cast<int>(v * ATT_PERCENT));
+    }
+}
+
+void sendStreamLine(Out &o) { g_link.sendLine(o.buf, o.len); }
+
+void streamTouches(const Contact *cs, uint8_t n) {
+    Out o{g_tx, sizeof(g_tx), 0};
+    putTouches(o, cs, n);
+    sendStreamLine(o);
+}
+
+void streamCandidates() {
+    Out o{g_tx, sizeof(g_tx), 0};
+    putCandidates(o);
+    sendStreamLine(o);
 }
 
 void streamProfiles() {
     for (uint8_t a = 0; a < AXIS_COUNT; ++a) {
         const uint16_t n = g_geo.positions(a);
         for (uint16_t from = 0; from < n; from = static_cast<uint16_t>(from + PROFILE_CHUNK)) {
-            size_t p = append(0, "{\"t\":\"prof\",\"ax\":%u,\"from\":%u,\"a\":[", a, from);
-            for (uint16_t i = from; i < n && i < from + PROFILE_CHUNK; ++i) {
-                const float v = g_det.attenuation(a, i, 0);
-                p = append(p, "%s%d", i == from ? "" : ",", v < 0 ? -1 : static_cast<int>(v * ATT_PERCENT));
-            }
-            p = append(p, "]}");
-            if (!g_link.sendLine(g_tx, p)) {
+            Out o{g_tx, sizeof(g_tx), 0};
+            put(o, "{\"t\":\"prof\",\"ax\":%u,\"from\":%u,\"a\":[", a, from);
+            const uint16_t to = (from + PROFILE_CHUNK < n) ? static_cast<uint16_t>(from + PROFILE_CHUNK) : n;
+            putProfile(o, a, from, to);
+            put(o, "]}");
+            if (!g_link.sendLine(o.buf, o.len)) {
                 return;
             }
         }
@@ -236,17 +336,47 @@ void streamBeams() {
     const int8_t k = static_cast<int8_t>(g_geo.oblique());
     for (uint8_t a = 0; a < AXIS_COUNT; ++a) {
         for (uint16_t pos = 0; pos < g_geo.positions(a); ++pos) {
-            size_t p = append(0, "{\"t\":\"beam\",\"ax\":%u,\"p\":%u,\"a\":[", a, pos);
+            Out o{g_tx, sizeof(g_tx), 0};
+            put(o, "{\"t\":\"beam\",\"ax\":%u,\"p\":%u,\"a\":[", a, pos);
             for (int8_t d = -k; d <= k; ++d) {
                 const float v = g_det.attenuation(a, pos, d);
-                p = append(p, "%s%d", d == -k ? "" : ",", v < 0 ? -1 : static_cast<int>(v * ATT_PERCENT));
+                put(o, "%s%d", d == -k ? "" : ",", v < 0 ? -1 : static_cast<int>(v * ATT_PERCENT));
             }
-            p = append(p, "],\"ref\":%u}", g_det.reference(a, pos, 0));
-            if (!g_link.sendLine(g_tx, p)) {
+            put(o, "],\"ref\":%u}", g_det.reference(a, pos, 0));
+            if (!g_link.sendLine(o.buf, o.len)) {
                 return;
             }
         }
     }
+}
+
+/** @brief Web portal: one command from an authenticated browser. */
+size_t webCommand(char *line, char *out, size_t cap) {
+    Out o{out, cap, 0};
+    out[0] = '\0';
+    executeCommand(line, o, true);
+    return o.len;
+}
+
+/** @brief Web portal: live state = touches, candidates and both straight-beam profiles. */
+size_t webState(char *out, size_t cap) {
+    Out o{out, cap, 0};
+    out[0] = '\0';
+    put(o, "{\"t\":\"state\",\"touch\":");
+    putTouches(o, g_lastContacts, g_lastContactCount);
+    put(o, ",\"cand\":");
+    putCandidates(o);
+    put(o, ",\"prof\":[[");
+    putProfile(o, AXIS_X, 0, g_geo.positions(AXIS_X));
+    put(o, "],[");
+    putProfile(o, AXIS_Y, 0, g_geo.positions(AXIS_Y));
+    put(o, "]],\"pitch\":%.2f,\"fps\":%.1f,\"cal\":%u}", static_cast<double>(g_cfg.pitchMm),
+        static_cast<double>(g_scanner.framesPerSecondX10()) / 10.0, g_det.calibrated() ? 1 : 0);
+    if (o.len + 1 >= o.cap) {                         // truncated: say so instead of sending broken JSON
+        o.len = 0;
+        put(o, "{\"t\":\"err\",\"msg\":\"state too large\"}");
+    }
+    return o.len;
 }
 
 void updateStatusLed(uint32_t now) {
@@ -277,6 +407,8 @@ void appSetup() {
     g_trk.reset();
     g_hid.begin();
     g_link.begin();
+    g_store.loadNet(g_net);
+    g_web.begin(g_net, webCommand, webState);
     g_scanner.requestSettings(g_cfg);
     rp2040.wdt_begin(WATCHDOG_TIMEOUT_MS);
     g_lastFrameMs = millis();
@@ -291,7 +423,14 @@ void appLoop() {
         char buf[CMD_LINE_MAX];
         strncpy(buf, line, sizeof(buf) - 1);
         buf[sizeof(buf) - 1] = '\0';
-        handleCommand(buf);
+        Out o{g_tx, sizeof(g_tx), 0};
+        g_tx[0] = '\0';
+        executeCommand(buf, o, false);
+        g_link.sendReply(o.buf, o.len);
+    }
+    g_web.poll();
+    if (g_rebootPending && static_cast<uint32_t>(now - g_rebootAtMs) >= REBOOT_DELAY_MS) {
+        rp2040.reboot();
     }
 
     Contact contacts[MAX_CONTACTS];
@@ -306,6 +445,8 @@ void appLoop() {
             if (contacts[i].tip) ++g_touchCount;
         }
         g_hid.send(contacts, nc);
+        memcpy(g_lastContacts, contacts, sizeof(Contact) * nc);
+        g_lastContactCount = nc;
         if (g_stream != STREAM_OFF && static_cast<uint32_t>(now - g_lastStreamMs) >= STREAM_MIN_INTERVAL_MS) {
             g_lastStreamMs = now;
             streamTouches(contacts, nc);
@@ -321,6 +462,7 @@ void appLoop() {
         // fail-safe: no optical data -> no fingers on the screen
         const uint8_t nc = g_trk.liftAll(contacts);
         g_touchCount = 0;
+        g_lastContactCount = 0;
         g_hid.send(contacts, nc);
     }
 

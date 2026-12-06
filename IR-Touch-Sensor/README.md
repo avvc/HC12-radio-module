@@ -28,7 +28,8 @@
 | `BOM/` | კომპონენტების სია თითო დაფისთვის |
 | `ERC/` | KiCad 9-ის ERC და DRC ანგარიშები |
 | `tools/` | გენერატორები: სქემა, ფუთპრინტი, დაფა (router-ით), BOM/PDF, DRC და ქარხნისთვის ფაილები |
-| `firmware/` | Pico 2 / Pico 2 W firmware (Arduino, arduino-pico): სკანირება, შეხების აღმოჩენა, USB HID მულტითაჩი, დიაგნოსტიკა. მზა `.uf2` ფაილები `firmware/build/`-შია. იხ. `firmware/README.md` |
+| `firmware/` | Pico 2 / Pico 2 W firmware (Arduino, arduino-pico): სკანირება, შეხების აღმოჩენა, USB HID მულტითაჩი, დიაგნოსტიკა, Pico 2 W-ზე WiFi ვებ გვერდი. მზა `.uf2` ფაილები `firmware/build/`-შია. იხ. `firmware/README.md` |
+| `web/index.html` | ბრაუზერის გვერდი: ცოცხალი ხედი, დამიზნება, პარამეტრები, WiFi, კონსოლი. მუშაობს USB-ით (WebSerial, Chrome/Edge) და Pico 2 W-ის WiFi-ით |
 
 სქემები და დაფები **გენერატორით იქმნება**. ცვლილება სკრიპტებში კეთდება, შემდეგ ყველაფერი თავიდან ეშვება:
 

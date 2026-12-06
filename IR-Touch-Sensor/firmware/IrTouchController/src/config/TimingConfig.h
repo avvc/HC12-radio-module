@@ -36,6 +36,7 @@ constexpr uint32_t WATCHDOG_TIMEOUT_MS      = 2000;
 constexpr uint32_t STATUS_LED_BLINK_MS      = 500;
 constexpr uint32_t V5_MONITOR_INTERVAL_MS   = 1000;
 constexpr uint32_t STREAM_MIN_INTERVAL_MS   = 20;   // serial diagnostics rate limit
+constexpr uint32_t REBOOT_DELAY_MS          = 300;  // REBOOT: let the reply reach the host first
 constexpr uint32_t BOOT_GRACE_MS            = 3000; // watchdog fed unconditionally after boot
 constexpr uint32_t USB_REATTACH_MS          = 10;   // gap so the host notices re-enumeration
 constexpr uint32_t LED_TEST_HALF_PERIOD_US  = 1000; // LED test: 1 ms on / 1 ms off (50 % duty)

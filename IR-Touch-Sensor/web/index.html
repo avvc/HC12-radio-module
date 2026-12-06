@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IR Touch Frame</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1d2330;--mut:#6b7385;--line:#dde1e8;--acc:#1f6feb;--ok:#1a7f37;--bad:#cf222e;--warn:#9a6700}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1218;--card:#181c24;--ink:#e6e9ef;--mut:#9099ab;--line:#2a303c;--acc:#4c8dff;--ok:#3fb950;--bad:#f85149;--warn:#d29922}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+header h1{font-size:16px;margin:0 12px 0 0}
+nav{display:flex;gap:4px;flex-wrap:wrap}nav button{background:none;border:1px solid transparent;color:var(--mut)}
+nav button.on{border-color:var(--line);color:var(--ink);background:var(--bg)}
+main{padding:14px;max-width:1200px;margin:0 auto}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.card h2{font-size:14px;margin:0 0 10px}
+button{font:inherit;padding:6px 12px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}button:disabled{opacity:.5;cursor:default}
+input,select{font:inherit;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 14px}
+label{display:block;font-size:12px;color:var(--mut)}label small{display:block;font-size:11px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stat{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.stat div{background:var(--bg);border-radius:8px;padding:8px}.stat b{display:block;font-size:18px}.stat span{font-size:11px;color:var(--mut)}
+#dot{width:10px;height:10px;border-radius:50%;background:var(--bad);display:inline-block}#dot.ok{background:var(--ok)}
+canvas{width:100%;height:480px;background:var(--bg);border-radius:8px;display:block}
+#cvA{height:300px}
+#log{height:260px;overflow:auto;background:var(--bg);border-radius:8px;padding:8px;font:12px ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}
+.err{color:var(--bad)}.okc{color:var(--ok)}.mut{color:var(--mut)}.warn{color:var(--warn)}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>IR Touch Frame</h1>
+  <span id="dot"></span><span id="conn" class="mut">არ არის დაკავშირებული</span>
+  <button id="btnSerial" class="pri">USB-ით დაკავშირება</button>
+  <nav>
+    <button data-tab="live" class="on">ცოცხალი ხედი</button>
+    <button data-tab="align">დამიზნება</button>
+    <button data-tab="settings">პარამეტრები</button>
+    <button data-tab="wifi">WiFi</button>
+    <button data-tab="console">კონსოლი</button>
+  </nav>
+</header>
+<main>
+<section id="live" class="on">
+  <div class="card"><h2>სტატუსი</h2><div class="stat" id="stat"></div></div>
+  <div class="card"><h2>ჩარჩო: შეხებები, კანდიდატები, სხივების შესუსტება</h2>
+    <canvas id="cv"></canvas>
+    <p class="mut">ნაცრისფერი ზოლები კიდეებზე = სწორი სხივის შესუსტება (%), წითელი = მკვდარი სხივი, ლურჯი ხაზები = კანდიდატები, წრეები = თითები (ID).</p>
+  </div>
+</section>
+
+<section id="align">
+  <div class="card"><h2>სხივების დამიზნება</h2>
+    <p class="mut">კალიბრაციის შემდეგ ხელი არ უნდა ედოს ჩარჩოს. ყველა ზოლი ~0%-თან უნდა იყოს. მუდმივად მაღალი ან წითელი ზოლი = ცუდად დამიზნებული ან დაზიანებული LED/მიმღები.</p>
+    <canvas id="cvA"></canvas>
+    <div class="row" style="margin-top:10px">
+      <button id="btnCal">კალიბრაცია (CAL)</button>
+      <span class="mut" id="alignInfo"></span>
+    </div>
+  </div>
+  <div class="card"><h2>LED ტესტი</h2>
+    <p class="mut">სკანირება ჩერდება და ანთებს ერთ LED-ს (ჯაჭვის ნაბიჯი). ტელეფონის კამერით ჩანს რომელი ანთია.</p>
+    <div class="row">
+      <button id="ledPrev">◀</button>
+      <input id="ledStep" type="number" min="0" value="0" style="width:90px">
+      <button id="ledNext">▶</button>
+      <button id="ledGo" class="pri">ანთება</button>
+      <button id="ledOff">სკანირების დაბრუნება</button>
+    </div>
+  </div>
+</section>
+
+<section id="settings">
+  <div class="card"><h2>ჩარჩოს და შეხების პარამეტრები</h2>
+    <div class="grid" id="cfgForm"></div>
+    <div class="row" style="margin-top:14px">
+      <button id="cfgApply" class="pri">გამოყენება</button>
+      <button id="cfgSave">შენახვა ფლეშში</button>
+      <button id="cfgLoad">ფლეშიდან წაკითხვა</button>
+      <button id="cfgDefaults">ქარხნული</button>
+      <button id="cfgExport">ექსპორტი (JSON)</button>
+      <label style="display:inline">იმპორტი <input id="cfgImport" type="file" accept=".json" style="width:auto"></label>
+    </div>
+    <p class="mut">„გამოყენება“ ცვლის მხოლოდ მეხსიერებაში. გადატვირთვის შემდეგ რომ დარჩეს, დააჭირე „შენახვა ფლეშში“.</p>
+  </div>
+</section>
+
+<section id="wifi">
+  <div class="card"><h2>WiFi და ვებ გვერდი (მხოლოდ Pico 2 W)</h2>
+    <p id="wifiNote" class="mut"></p>
+    <div class="grid">
+      <label>რეჟიმი<select id="n_mode"><option value="0">გამორთული</option><option value="1">საკუთარი წვდომის წერტილი (AP)</option><option value="2">არსებულ ქსელთან მიერთება (STA)</option></select></label>
+      <label>AP სახელი (SSID)<input id="n_apSsid" maxlength="32"></label>
+      <label>AP პაროლი<small>8-63 სიმბოლო; ცარიელი = არ შეიცვალოს</small><input id="n_apPass" type="password" maxlength="63"></label>
+      <label>ქსელის სახელი (STA SSID)<input id="n_staSsid" maxlength="32"></label>
+      <label>ქსელის პაროლი<small>ცარიელი = არ შეიცვალოს</small><input id="n_staPass" type="password" maxlength="63"></label>
+      <label>ვებ მომხმარებელი<input id="n_webUser" maxlength="16"></label>
+      <label>ვებ პაროლი<small>8-63 სიმბოლო; ცარიელი = არ შეიცვალოს</small><input id="n_webPass" type="password" maxlength="63"></label>
+      <label>მისამართი (mDNS)<small>http://&lt;სახელი&gt;.local</small><input id="n_host" maxlength="24"></label>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button id="netApply" class="pri">შენახვა და გადატვირთვა</button>
+      <button id="netReload">წაკითხვა</button>
+    </div>
+  </div>
+</section>
+
+<section id="console">
+  <div class="card"><h2>კონსოლი</h2>
+    <div class="row" style="margin-bottom:8px">
+      <input id="cmdIn" placeholder="ბრძანება, მაგ.: INFO, GET, SET pitch 5, HELP" style="flex:1">
+      <button id="cmdSend" class="pri">გაგზავნა</button>
+      <label style="display:inline"><input id="showStream" type="checkbox" style="width:auto"> ნაკადის ჩვენება</label>
+      <button id="logClear">გასუფთავება</button>
+    </div>
+    <div id="log"></div>
+  </div>
+</section>
+</main>
+<div id="toast"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const STREAM_T=new Set(["touch","cand","prof","beam"]);
+const CFG_META={
+  boardsX:["X დაფების რაოდენობა","ზედა/ქვედა კიდე"],boardsY:["Y დაფების რაოდენობა","მარცხენა/მარჯვენა კიდე"],
+  pitch:["ბიჯი, მმ","5 ან 10"],oblique:["დახრილი სხივები ±K","0 = მხოლოდ სწორი"],
+  eFirst:["გამსხივებლის ჯაჭვი იწყება ღერძით","0 = X, 1 = Y"],rFirst:["მიმღების ჯაჭვი იწყება ღერძით","0 = X, 1 = Y"],
+  reverse:["შებრუნებული სეგმენტები (ბიტები)","1 EX, 2 EY, 4 RX, 8 RY"],
+  ledUs:["LED დაყოვნება, მკწმ",""],muxUs:["MUX დაყოვნება, მკწმ",""],ledMaxUs:["LED მაქს. ანთება, მკწმ",""],
+  touchOn:["შეხების ზღვარი","შესუსტება 0..1"],touchOff:["აშვების ზღვარი","< შეხების ზღვარი"],ghost:["მოჩვენებების ფილტრი","0..1"],
+  scrX:["ეკრანის X წანაცვლება, მმ",""],scrY:["ეკრანის Y წანაცვლება, მმ",""],scrW:["ეკრანის სიგანე, მმ",""],scrH:["ეკრანის სიმაღლე, მმ",""],
+  swapXY:["X↔Y გაცვლა","0/1"],invertX:["X შებრუნება","0/1"],invertY:["Y შებრუნება","0/1"]};
+
+let T=null;           // transport {cmd(line)->Promise<obj>, kind}
+let cfg=null, net=null, info=null;
+const live={touch:null,cand:null,prof:[[],[]],ref:[[],[]],pitch:5};
+
+function toast(m,bad){const t=$("#toast");t.textContent=m;t.style.background=bad?"var(--bad)":"";t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",2500)}
+function log(m,cls){const l=$("#log");const d=document.createElement("div");if(cls)d.className=cls;d.textContent=m;l.appendChild(d);while(l.childNodes.length>400)l.removeChild(l.firstChild);l.scrollTop=l.scrollHeight}
+function setConn(ok,text){$("#dot").className=ok?"ok":"";$("#conn").textContent=text}
+
+// ---------------------------------------------------------------- transports
+class SerialTransport{
+  constructor(port){this.port=port;this.kind="usb";this.q=[];this.wait=null;this.buf=""}
+  async open(){
+    await this.port.open({baudRate:115200});
+    this.writer=this.port.writable.getWriter();
+    this.reader=this.port.readable.pipeThrough(new TextDecoderStream()).getReader();
+    this.readLoop();
+  }
+  async readLoop(){
+    try{for(;;){const {value,done}=await this.reader.read();if(done)break;this.buf+=value;let i;
+      while((i=this.buf.indexOf("\n"))>=0){const line=this.buf.slice(0,i).trim();this.buf=this.buf.slice(i+1);if(line)this.onLine(line)}}}
+    catch(e){log("USB: "+e.message,"err")}
+    setConn(false,"USB გაითიშა");T=null;
+  }
+  onLine(line){
+    let o;try{o=JSON.parse(line)}catch(e){log("? "+line,"mut");return}
+    if(STREAM_T.has(o.t)){onStream(o);if($("#showStream").checked)log(line,"mut");return}
+    if(this.wait){const w=this.wait;this.wait=null;clearTimeout(w.to);w.res(o);this.next()}
+    else log(line);
+  }
+  cmd(line){return new Promise((res,rej)=>{this.q.push({line,res,rej});if(!this.wait)this.next()})}
+  async next(){
+    const j=this.q.shift();if(!j)return;
+    this.wait={res:j.res,to:setTimeout(()=>{this.wait=null;j.rej(new Error("პასუხი არ მოვიდა: "+j.line));this.next()},1500)};
+    await this.writer.write(new TextEncoder().encode(j.line+"\n"));
+  }
+}
+class HttpTransport{
+  constructor(){this.kind="wifi"}
+  async cmd(line){const r=await fetch("/api/cmd",{method:"POST",body:line,cache:"no-store"});return r.json()}
+  async state(){const r=await fetch("/api/state",{cache:"no-store"});return r.json()}
+}
+
+async function cmd(line,quiet){
+  if(!T){toast("ჯერ დაუკავშირდი მოწყობილობას",true);throw new Error("offline")}
+  if(!quiet)log("> "+line,"mut");
+  const o=await T.cmd(line);
+  if(!quiet||o.t==="err")log(JSON.stringify(o),o.t==="err"?"err":"");
+  if(o.t==="err")throw new Error(o.msg);
+  return o;
+}
+
+// ---------------------------------------------------------------- live data
+function onStream(o){
+  if(o.t==="touch")live.touch=o;
+  else if(o.t==="cand")live.cand=o;
+  else if(o.t==="prof"){const a=live.prof[o.ax];for(let i=0;i<o.a.length;i++)a[o.from+i]=o.a[i]}
+  else if(o.t==="beam"){live.ref[o.ax][o.p]=o.ref}
+}
+function onState(s){
+  if(s.t!=="state")return;
+  live.touch=s.touch;live.cand=s.cand;live.prof=s.prof;live.pitch=s.pitch;
+}
+
+function frameDims(){
+  const p=cfg?cfg.pitch:live.pitch;
+  const nx=live.prof[0].length||((cfg?cfg.boardsX:9)*8), ny=live.prof[1].length||((cfg?cfg.boardsY:7)*8);
+  return {p,nx,ny,w:nx*p,h:ny*p};
+}
+function sizeCanvas(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;const W=Math.round(r.width*d),H=Math.round(r.height*d);
+  if(c.width!==W||c.height!==H){c.width=W;c.height=H}return {ctx:c.getContext("2d"),W,H,d}}
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+
+function drawLive(){
+  const c=$("#cv");const {ctx,W,H,d}=sizeCanvas(c);ctx.clearRect(0,0,W,H);
+  const f=frameDims();const m=40*d;const s=Math.min((W-2*m)/f.w,(H-2*m)/f.h);
+  const ox=(W-f.w*s)/2, oy=(H-f.h*s)/2;
+  ctx.strokeStyle=css("--line");ctx.lineWidth=2*d;ctx.strokeRect(ox,oy,f.w*s,f.h*s);
+  const bar=26*d;
+  for(let a=0;a<2;a++){const arr=live.prof[a];for(let i=0;i<arr.length;i++){const v=arr[i];
+    const len=v<0?bar:Math.max(0,Math.min(100,v))/100*bar;ctx.fillStyle=v<0?css("--bad"):css("--mut");
+    if(a===0)ctx.fillRect(ox+(i+0.1)*f.p*s,oy-len-3*d,0.8*f.p*s,len);
+    else ctx.fillRect(ox-len-3*d,oy+(i+0.1)*f.p*s,len,0.8*f.p*s)}}
+  if(live.cand){ctx.strokeStyle=css("--acc");ctx.lineWidth=1*d;ctx.setLineDash([4*d,4*d]);
+    (live.cand.x||[]).forEach(k=>{ctx.beginPath();ctx.moveTo(ox+k[0]*s,oy);ctx.lineTo(ox+k[0]*s,oy+f.h*s);ctx.stroke()});
+    (live.cand.y||[]).forEach(k=>{ctx.beginPath();ctx.moveTo(ox,oy+k[0]*s);ctx.lineTo(ox+f.w*s,oy+k[0]*s);ctx.stroke()});
+    ctx.setLineDash([])}
+  if(live.touch){live.touch.c.forEach(k=>{const x=ox+k[2]*s,y=oy+k[3]*s;
+    ctx.beginPath();ctx.arc(x,y,14*d,0,7);ctx.fillStyle=k[1]?css("--ok"):css("--mut");ctx.globalAlpha=.35;ctx.fill();ctx.globalAlpha=1;
+    ctx.strokeStyle=k[1]?css("--ok"):css("--mut");ctx.lineWidth=2*d;ctx.stroke();
+    ctx.fillStyle=css("--ink");ctx.font=`${12*d}px system-ui`;ctx.fillText(`#${k[0]}  ${k[2].toFixed(1)}, ${k[3].toFixed(1)} მმ`,x+18*d,y-10*d)})}
+  ctx.fillStyle=css("--mut");ctx.font=`${11*d}px system-ui`;ctx.fillText(`${f.w.toFixed(0)} × ${f.h.toFixed(0)} მმ`,ox,oy+f.h*s+16*d);
+}
+function drawAlign(){
+  const c=$("#cvA");const {ctx,W,H,d}=sizeCanvas(c);ctx.clearRect(0,0,W,H);
+  const half=H/2;let bad=0,dead=0,n=0;
+  for(let a=0;a<2;a++){const arr=live.prof[a];const y0=a*half+half-18*d,hh=half-36*d;const bw=(W-60*d)/Math.max(1,arr.length);
+    ctx.fillStyle=css("--ink");ctx.font=`${12*d}px system-ui`;ctx.fillText(a?"Y":"X",8*d,y0-hh/2);
+    ctx.strokeStyle=css("--line");ctx.beginPath();ctx.moveTo(40*d,y0);ctx.lineTo(W,y0);ctx.stroke();
+    for(let i=0;i<arr.length;i++){const v=arr[i];n++;if(v<0)dead++;else if(v>15)bad++;
+      const h=v<0?hh:Math.max(1*d,Math.min(100,Math.abs(v))/100*hh);
+      ctx.fillStyle=v<0?css("--bad"):v>15?css("--warn"):css("--ok");ctx.fillRect(40*d+i*bw+bw*.1,y0-h,Math.max(1,bw*.8),h)}}
+  $("#alignInfo").textContent=n?`სხივები: ${n}, ცუდი (>15%): ${bad}, მკვდარი: ${dead}`:"მონაცემები ჯერ არ არის";
+}
+function renderStat(){
+  if(!info){$("#stat").innerHTML="";return}
+  const net=info.net||{};const rows=[
+    ["firmware",info.fw],["დაფა",info.board],["FPS",info.fps],["სკანი, მკწმ",info.scanUs],["+5V",info.v5+" V"],
+    ["LED / მიმღები",info.emitters+" / "+info.receivers],["კალიბრაცია",info.calibrating?"მიმდინარეობს":info.cal?"კი":"არა"],
+    ["მკვდარი სხივები",info.dead],["შეხებები",info.touches],["USB HID",info.usb?"კი":"არა"],
+    ["WiFi",info.wifi?(net.mode+" "+(net.ip||"")):"არ აქვს"]];
+  $("#stat").innerHTML=rows.map(r=>`<div><span>${r[0]}</span><b>${String(r[1]).replace(/</g,"&lt;")}</b></div>`).join("");
+}
+function tick(){drawLive();if($("#align").classList.contains("on"))drawAlign();requestAnimationFrame(tick)}
+
+// ---------------------------------------------------------------- settings
+function renderCfg(){
+  const f=$("#cfgForm");f.innerHTML="";if(!cfg)return;
+  Object.keys(cfg).filter(k=>k!=="t").forEach(k=>{const m=CFG_META[k]||[k,""];
+    const l=document.createElement("label");l.innerHTML=`${m[0]}${m[1]?`<small>${m[1]}</small>`:""}`;
+    const i=document.createElement("input");i.type="number";i.step="any";i.value=cfg[k];i.dataset.key=k;l.appendChild(i);f.appendChild(l)});
+}
+async function applyCfg(obj){
+  for(const k of Object.keys(obj)){if(k==="t"||!(k in cfg))continue;if(String(obj[k])===String(cfg[k]))continue;
+    cfg=await cmd(`SET ${k} ${obj[k]}`)}
+  renderCfg();toast("გამოყენებულია");
+}
+async function refreshAll(){
+  info=await cmd("INFO",true);renderStat();
+  cfg=await cmd("GET",true);renderCfg();
+  if(info.wifi){net=await cmd("NET",true);renderNet()}else{$("#wifiNote").textContent="ამ დაფას WiFi არ აქვს (Pico 2). WiFi-სთვის საჭიროა Pico 2 W."}
+}
+
+// ---------------------------------------------------------------- wifi
+function renderNet(){
+  if(!net)return;
+  ["mode","apSsid","staSsid","webUser","host"].forEach(k=>$("#n_"+k).value=net[k]);
+  ["apPass","staPass","webPass"].forEach(k=>$("#n_"+k).value="");
+  const w=[];if(net.apPassDefault)w.push("AP პაროლი ქარხნულია");if(net.webPassDefault)w.push("ვებ პაროლი ქარხნულია");
+  const st=(info&&info.net?`ახლა: ${info.net.mode}, ${info.net.ip}, http://${info.net.host}`:"")+
+    (net.factoryPass?`<br>ქარხნული პაროლი (AP და ვებ, მომხმარებელი „admin“): <b>${net.factoryPass}</b>`:"");
+  $("#wifiNote").innerHTML=`${st}${w.length?`<br><span class="warn">⚠ ${w.join(", ")} — შეცვალე.</span>`:""}`;
+}
+async function applyNet(){
+  const ch=[];
+  ["mode","apSsid","staSsid","webUser","host"].forEach(k=>{const v=$("#n_"+k).value.trim();if(String(v)!==String(net[k]))ch.push([k,v])});
+  ["apPass","staPass","webPass"].forEach(k=>{const v=$("#n_"+k).value;if(v)ch.push([k,v])});
+  if(!ch.length){toast("ცვლილება არ არის");return}
+  for(const [k,v] of ch){if(/["\\]/.test(v)){toast("ბრჭყალი და \\ დაუშვებელია",true);return}}
+  for(const [k,v] of ch)net=await cmd(`NETSET ${k} ${v}`,/Pass$/.test(k));
+  await cmd("NETSAVE");
+  const viaWifi=T.kind==="wifi";
+  await cmd("REBOOT");
+  toast("შენახულია, მოწყობილობა გადაიტვირთება");
+  if(viaWifi)setTimeout(()=>location.reload(),6000);
+}
+
+// ---------------------------------------------------------------- connect
+async function connectSerial(){
+  if(!("serial" in navigator)){toast("ბრაუზერს WebSerial არ აქვს — გამოიყენე Chrome ან Edge",true);return}
+  try{const port=await navigator.serial.requestPort();const t=new SerialTransport(port);await t.open();T=t;
+    setConn(true,"USB");await cmd("STREAM 0",true);await refreshAll();await cmd("STREAM 2",true)}
+  catch(e){toast(e.message,true);log(e.message,"err")}
+}
+async function connectHttp(){
+  const t=new HttpTransport();
+  try{T=t;await refreshAll();setConn(true,"WiFi — "+location.host);$("#btnSerial").style.display="none";
+    const poll=async()=>{try{onState(await t.state())}catch(e){setConn(false,"WiFi კავშირი დაიკარგა")}setTimeout(poll,120)};poll();
+    setInterval(async()=>{try{info=await cmd("INFO",true);renderStat();setConn(true,"WiFi — "+location.host)}catch(e){}},2000)}
+  catch(e){T=null}
+}
+
+// ---------------------------------------------------------------- ui wiring
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===b.dataset.tab))});
+$("#btnSerial").onclick=connectSerial;
+$("#btnCal").onclick=()=>cmd("CAL").then(()=>toast("კალიბრაცია დაიწყო — ჩარჩოს ნუ შეეხები")).catch(()=>{});
+const ledSet=v=>{$("#ledStep").value=Math.max(0,v);return cmd("LED "+Math.max(0,v)).catch(()=>{})};
+$("#ledGo").onclick=()=>ledSet(+$("#ledStep").value);
+$("#ledPrev").onclick=()=>ledSet(+$("#ledStep").value-1);
+$("#ledNext").onclick=()=>ledSet(+$("#ledStep").value+1);
+$("#ledOff").onclick=()=>cmd("LED -1").catch(()=>{});
+$("#cfgApply").onclick=()=>{const o={};document.querySelectorAll("#cfgForm input").forEach(i=>o[i.dataset.key]=i.value);applyCfg(o).catch(e=>toast(e.message,true))};
+$("#cfgSave").onclick=()=>cmd("SAVE").then(()=>toast("შენახულია ფლეშში")).catch(e=>toast(e.message,true));
+$("#cfgLoad").onclick=()=>cmd("LOAD").then(o=>{cfg=o;renderCfg()}).catch(e=>toast(e.message,true));
+$("#cfgDefaults").onclick=()=>{if(confirm("დაბრუნდეს ქარხნული პარამეტრები? (ფლეშში არ ინახება სანამ „შენახვა“ არ დააჭერ)"))cmd("DEFAULTS").then(o=>{cfg=o;renderCfg()}).catch(()=>{})};
+$("#cfgExport").onclick=()=>{if(!cfg)return;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(cfg,null,1)],{type:"application/json"}));a.download="ir-touch-settings.json";a.click()};
+$("#cfgImport").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await applyCfg(JSON.parse(await f.text()))}catch(x){toast(x.message,true)}e.target.value=""};
+$("#netApply").onclick=()=>applyNet().catch(e=>toast(e.message,true));
+$("#netReload").onclick=()=>cmd("NET").then(o=>{net=o;renderNet()}).catch(()=>{});
+const sendCon=()=>{const v=$("#cmdIn").value.trim();if(!v)return;$("#cmdIn").value="";cmd(v).then(o=>{if(o.t==="cfg"){cfg=o;renderCfg()}}).catch(()=>{})};
+$("#cmdSend").onclick=sendCon;$("#cmdIn").onkeydown=e=>{if(e.key==="Enter")sendCon()};
+$("#logClear").onclick=()=>$("#log").innerHTML="";
+
+if(location.protocol.startsWith("http")&&location.hostname&&!/github\.io$/.test(location.hostname))connectHttp();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

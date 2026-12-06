@@ -14,5 +14,6 @@
 #include "TouchConfig.h"
 #include "UsbConfig.h"
 #include "ProtocolConfig.h"
+#include "NetworkConfig.h"
 
-#define FIRMWARE_VERSION "0.1.0"
+#define FIRMWARE_VERSION "0.2.0"
