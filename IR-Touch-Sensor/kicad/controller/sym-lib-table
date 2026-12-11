@@ -1,3 +1,0 @@
-(sym_lib_table
-  (lib (name "ir_touch")(type "KiCad")(uri "${KIPRJMOD}/../lib/ir_touch.kicad_sym")(options "")(descr "IR touch frame parts"))
-)
