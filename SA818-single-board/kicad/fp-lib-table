@@ -1,3 +1,0 @@
-(fp_lib_table
-  (lib (name "sa818_radio")(type "KiCad")(uri "${KIPRJMOD}/lib/sa818_radio.pretty")(options "")(descr "SA818 radio board footprints"))
-)

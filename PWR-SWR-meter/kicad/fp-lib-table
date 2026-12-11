@@ -1,3 +1,0 @@
-(fp_lib_table
-  (lib (name "pwrswr")(type "KiCad")(uri "${KIPRJMOD}/lib/pwrswr.pretty")(options "")(descr "PWR/SWR meter footprints"))
-)

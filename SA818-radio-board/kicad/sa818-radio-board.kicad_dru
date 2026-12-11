@@ -1,6 +1,0 @@
-(version 1)
-
-# Edge-mount SMA connectors sit on the board edge by design.
-(rule "SMA on board edge"
-	(constraint edge_clearance (min 0mm))
-	(condition "A.insideCourtyard('J101') || A.insideCourtyard('J201') || A.insideBackCourtyard('J101') || A.insideBackCourtyard('J201')"))
