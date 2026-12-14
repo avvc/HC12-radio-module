@@ -1,5 +1,5 @@
 // HC12Link.cpp — Implementation for HC12Link v4.0.0
-// Author: Nikoloz Rukhadze
+// Author: avvc
 // See HC12Link.h for full changelog and configuration.
 
 #include "HC12Link.h"

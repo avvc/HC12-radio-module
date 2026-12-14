@@ -1,5 +1,5 @@
 // HC12Link.h — Reliable communication library for HC-12 wireless modules
-// Author: Nikoloz Rukhadze
+// Author: avvc
 // Version: 4.0.0
 // License: MIT
 //
