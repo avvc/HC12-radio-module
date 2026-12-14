@@ -49,11 +49,11 @@
 #define HC12LINK_RAW_MAX      (6 + HC12LINK_MAX_PAYLOAD + 4)  // +4 covers both CRC16 and CRC32
 #endif
 
-// ⚠ RAM-ტუნინგი HX711_Scales_Mega_08082026 პროექტისთვის (Arduino Mega, 8KB SRAM):
+// ⚠ RAM-ტუნინგი Arduino Mega-სთვის (8KB SRAM, მცირე მეხსიერება):
 // ეს 5 default მნიშვნელობა შემცირებულია upstream v4.0.0-ის ორიგინალიდან
-// (48/32/4/4/4-დან), რადგან ეს პროექტი queue/monitoring ფუნქციებს არ იყენებს
-// (მხოლოდ sendNow()/poll()/read() fire-and-forget). აქ (და არა project-ის
-// config header-ში #define override-ით) იცვლება განზრახ — override სხვა
+// (48/32/4/4/4-დან) იმ შემთხვევისთვის, როცა queue/monitoring ფუნქციები არ
+// გამოიყენება (მხოლოდ sendNow()/poll()/read() fire-and-forget). აქ (და არა
+// sketch-ის config header-ში #define override-ით) იცვლება განზრახ — override სხვა
 // ფაილიდან One Definition Rule-ს დაარღვევდა, რადგან HC12Link.cpp თავად ამ
 // მნიშვნელობებს ვერ დაინახავდა და default ზომით აიკომპილირებოდა, პროექტის
 // სხვა ფაილები კი override-ით — ორი შეუთავსებელი ბინარული class layout.
@@ -146,15 +146,13 @@
 // [FIX 2026-08-17]: default flipped 0->1 -- HC-12 packets previously had zero
 // authentication/encryption (CRC16 only, no secret), meaning any HC-12
 // transceiver on the same channel could inject frames that would be treated
-// as legitimate (e.g. typed as keyboard input by the Leonardo master, or
-// accepted as scale weight data). This must stay defined at the library
+// as legitimate data by the receiver. This must stay defined at the library
 // level (not overridden per-sketch via a project config header included
 // only by some translation units) -- HC12Link.cpp's own compilation unit
 // would otherwise see a different value than callers, causing an ODR
-// mismatch in the class layout (same class documented pitfall as
-// HC12LINK_INBOX_SIZE in HX711ScaleUserConfig.h). Both paired sketches
-// (HX711_Scales_Mega_08082026 and HC12_Base_Leonardo_B0) must call
-// setEncryptionKey() with the SAME key at startup for the link to work.
+// mismatch in the class layout (same pitfall as the RAM-tuned sizes above).
+// All nodes must call setEncryptionKey() with the SAME key at startup for
+// the link to work.
 #ifndef HC12LINK_ENCRYPTION
 #define HC12LINK_ENCRYPTION 1
 #endif
@@ -235,13 +233,13 @@ public:
   void setRxFrameTimeoutMs(uint16_t ms) { _rxFrameTimeoutMs = ms; }
   void setDupTtlMs(uint16_t ms)         { _dupTtlMs = ms; }
 
-  // [NEW 2026-10-29, რადიოს გეგმა V1 - მხოლოდ სატესტოდ]: ერთი კვანძი რამდენიმე
-  // ID-ად - ვირტუალური სასწორის (HC12_Virtual_Scale_Mega_B0) sketch-ისთვის, რომ ერთი HC-12-ით
-  // 10 სასწორის ოფლაინ რეჟიმი (წონის რიგრიგობითი გამოკითხვა) შემოწმდეს.
+  // [NEW 2026-10-29, მხოლოდ სატესტოდ]: ერთი კვანძი რამდენიმე ID-ად, რომ
+  // ერთი HC-12-ით რამდენიმე მოწყობილობის სიმულაცია და რიგრიგობითი
+  // გამოკითხვა შემოწმდეს.
   // setTestIdRange(lo, hi)-ის შემდეგ კვანძი იღებს ჩარჩოს, რომლის მიმღებია
   // _myId ან lo..hi, და auto-ACK-ს იმ ID-ით აბრუნებს, რომელსაც მიმართეს;
   // sendNowAs()-ით პასუხი სასურველი გამგზავნის ID-ით იგზავნება.
-  // ნამდვილი მოწყობილობები (სასწორი, Leonardo, დონგლი) ამას არ იძახებენ -
+  // ნამდვილი მოწყობილობები ამას არ იძახებენ -
   // იქ _testIdHi == 0 და ქცევა უცვლელია. ჩასართავი დროშა განზრახ არ აქვს:
   // ფუნქცია ყოველთვის კომპილირდება, რომ ტესტები ცვლილების გარეშე გაეშვას.
   // ზღვარი: ერთი კვანძი ორ ჩარჩოს ერთდროულად ვერ გადასცემს - კოლიზიის
@@ -423,7 +421,7 @@ private:
   void scheduleStatusReply(uint8_t requesterId);
 
   // Internal
-  // [FIX 2026-09-15, FIRMWARE AUDIT H7]: `seed` პარამეტრი (default 0xFFFF,
+  // [FIX 2026-09-15, security fix]: `seed` პარამეტრი (default 0xFFFF,
   // ძველი ქცევის იდენტური) საშუალებას იძლევა CRC16 "keyed" გავხადოთ --
   // ჩვეულებრივი CRC16 არ არის keyed MAC (ვინც არ უნდა იცოდეს key,
   // შეუძლია ვალიდური checksum-ის გამოთვლა ნებისმიერი მისი მიერ
@@ -439,7 +437,7 @@ private:
 #endif
   static uint8_t packRaw(const HC12Frame& fr, uint8_t* out, uint8_t max, uint16_t crcSeed = 0xFFFF);
 #if HC12LINK_ENCRYPTION
-  // [FIX 2026-09-15, FIRMWARE AUDIT H7]: encryption key-იდან წარმოებული
+  // [FIX 2026-09-15, security fix]: encryption key-იდან წარმოებული
   // CRC16 საწყისი მნიშვნელობა (seed) -- იხ. crc16()-ის კომენტარი ზემოთ.
   // key-ის არარსებობისას (_encKeyLen==0) აბრუნებს ჩვეულებრივ 0xFFFF-ს,
   // ანუ ქცევა უცვლელია, თუ ვინმემ encryption საერთოდ არ ჩართო.

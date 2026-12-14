@@ -119,7 +119,7 @@ void HC12Link::xorCrypt(uint8_t* data, uint8_t len) const {
   for (uint8_t i=0; i<len; i++) data[i] ^= _encKey[i % _encKeyLen];
 }
 
-// [FIX 2026-09-15, FIRMWARE AUDIT H7]: მარტივი, იაფი key-mixing -- key-ის
+// [FIX 2026-09-15, security fix]: მარტივი, იაფი key-mixing -- key-ის
 // ბაიტების XOR-folding 0xFFFF-ის დეფოლტ CRC seed-ში. არა კრიპტოგრაფიულად
 // ძლიერი (არ არის HMAC), მაგრამ საკმარისი იმისთვის, რომ attacker-მა
 // key-ის ცოდნის გარეშე ვეღარ გამოთვალოს ის ზუსტი CRC16, რასაც რეალური
@@ -215,7 +215,7 @@ void HC12Link::sendFrame(const HC12Frame& fr) {
   HC12Frame encrypted = fr;
   xorCrypt(encrypted.payload, encrypted.len);
   uint8_t raw[HC12LINK_RAW_MAX + 2];  // extra room for CRC32
-  // [FIX 2026-09-15, FIRMWARE AUDIT H7]: keyed CRC seed -- იხ. keyedCrcSeed()-ის კომენტარი.
+  // [FIX 2026-09-15, security fix]: keyed CRC seed -- იხ. keyedCrcSeed()-ის კომენტარი.
   const uint8_t n = packRaw(encrypted, raw, sizeof(raw), keyedCrcSeed());
 #else
   uint8_t raw[HC12LINK_RAW_MAX + 2];
@@ -643,7 +643,7 @@ bool HC12Link::tryAssemble(HC12Frame& out) {
   if (_rawLen < 8) { _inFrame=false; _esc=false; _rawLen=0; return false; }
   const uint8_t bodyLen = _rawLen - 2;
   const uint16_t got  = (uint16_t)_raw[bodyLen] | ((uint16_t)_raw[bodyLen+1]<<8);
-  // [FIX 2026-09-15, FIRMWARE AUDIT H7]: keyed CRC seed -- must match sendFrame()'s.
+  // [FIX 2026-09-15, security fix]: keyed CRC seed -- must match sendFrame()'s.
 #if HC12LINK_ENCRYPTION
   const uint16_t calc = crc16(_raw, bodyLen, keyedCrcSeed());
 #else
